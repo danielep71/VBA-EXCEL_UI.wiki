@@ -208,19 +208,6 @@ Use the wiki in this order:
 6. **Troubleshooting**
 7. **Examples**
 
-## Suggested wiki pages
-
-The following wiki pages work well for this repository:
-
-- `Home`
-- `Core API`
-- `Managed UI Elements`
-- `Demo Workbook`
-- `Regression Tests`
-- `Title Bar / WinAPI Notes`
-- `Troubleshooting`
-- `Examples`
-
 ## Notes
 
 - Ribbon control relies on `Application.ExecuteExcel4Macro`
