@@ -1,0 +1,142 @@
+# Troubleshooting
+
+This page covers common issues when using `EXCEL_UI`, the demo workbook, or the regression tests.
+
+## Ribbon does not react
+
+### Symptoms
+- `Ribbon:=K_UI_Hide` appears to do nothing
+- demo button changes other elements but not Ribbon
+- regression tests fail on Ribbon assertions
+
+### Likely causes
+- host-specific Ribbon behavior
+- Excel4 macro restrictions or environment differences
+- transient UI lag after the call
+
+### What to check
+- confirm that the call reaches the Ribbon branch
+- verify that other application-level elements respond
+- allow a short `DoEvents` / settle period before judging the visible result
+- run the core regression pack and check Immediate Window output
+
+## Title bar does not disappear perfectly
+
+### Symptoms
+- a thin strip remains at the top
+- the title bar seems mostly hidden but not fully clean
+- hide/show round-trip looks slightly inconsistent
+
+### Likely causes
+- title-bar control is WinAPI-based and best effort
+- residual non-client frame rendering
+- Excel version / window state / desktop composition differences
+
+### What to check
+- test in restored and maximized states
+- run `Test_EXCEL_UI_RunTitleBarOnly`
+- review the Immediate Window for WinAPI-related diagnostics
+
+### Important note
+This is the most environment-sensitive part of the toolkit. Some imperfection can still be expected even when the helper is working correctly.
+
+## Demo check boxes do nothing
+
+### Symptoms
+- clicking the demo buttons has no visible effect
+- some elements never respond
+- expected selections are ignored
+
+### Likely causes
+- missing or misnamed controls
+- the demo sheet was not built from the current module version
+- the wrong workbook or worksheet is active
+
+### What to check
+- rebuild the sheet with:
+
+```vb
+Demo_CreateExcelUISheet
+```
+
+- confirm the worksheet is named `Demo`
+- confirm the expected checkbox names exist
+- check the Immediate Window for control-resolution failures
+
+## Sync Checkboxes gives unexpected results
+
+### Symptoms
+- checkboxes do not reflect what you expected
+- window-level items look wrong
+
+### Why this happens
+The demo sync logic is intentionally simplified:
+
+- application-level items are read directly from Excel
+- window-level items are read from `ActiveWindow`
+- title-bar state is read from the Excel window represented by `Application.Hwnd`
+
+So sync is a useful convenience, but not a full multi-window state matrix.
+
+## Demo builder removed my content
+
+### Symptoms
+- cells, shapes, or controls on the `Demo` sheet disappeared
+
+### Cause
+`Demo_CreateExcelUISheet` performs a destructive rebuild of the `Demo` sheet.
+
+### Recommendation
+Do not store unrelated information on the `Demo` sheet.
+
+## Regression tests fail after partial UI changes
+
+### Symptoms
+- a test fails and the shell state looks different afterward
+- some but not all elements appear restored
+
+### Cause
+The harness attempts best-effort restoration, but restoration is not a hard guarantee in every environment.
+
+### What to do
+- run:
+
+```vb
+K_ShowExcelUI
+```
+
+to restore a visible baseline for all managed elements
+- if you rely on a custom prior shell state, re-apply it manually
+
+## A window-level setting looks inconsistent across windows
+
+### Symptoms
+- one workbook window looks different from another
+- demo sync does not match all windows
+
+### Cause
+Window-level properties are applied across `Application.Windows`, while demo sync reads only `ActiveWindow`.
+
+### Recommendation
+Keep that distinction in mind when demonstrating or testing the toolkit.
+
+## Immediate Window has failure logs
+
+### Meaning
+The toolkit is designed to be fail-soft.
+
+That means:
+
+- it logs failures
+- it attempts later requested elements where possible
+- it does not always hard-stop on the first issue
+
+### Recommendation
+Use the log lines as diagnostic hints rather than assuming total failure.
+
+## Related wiki pages
+
+- `Core API`
+- `Demo Workbook`
+- `Regression Tests`
+- `Title Bar / WinAPI Notes`
