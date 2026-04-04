@@ -1,0 +1,185 @@
+# Managed UI Elements
+
+This page explains the UI surfaces managed by `EXCEL_UI` and how each one behaves.
+
+## Overview
+
+The toolkit manages three categories of UI surface:
+
+- **application-level**
+- **window-level**
+- **window-frame**
+
+This distinction matters because not all Excel UI elements behave at the same scope.
+
+## Application-level elements
+
+These are controlled at the Excel application level.
+
+Managed elements:
+
+- Ribbon
+- Status Bar
+- Scroll Bars
+- Formula Bar
+
+### Typical characteristics
+
+- they affect the current Excel application instance
+- they are not tied to just one workbook
+- they are generally simpler and more stable to control than title-bar behavior
+
+### Ribbon
+
+Controlled through:
+
+- `Application.ExecuteExcel4Macro("Show.TOOLBAR(...)")`
+
+Notes:
+
+- Ribbon control is not exposed through a simple dedicated Boolean property
+- behavior may vary somewhat depending on host configuration
+- the demo and regression helpers use best-effort readers / writers for Ribbon state
+
+### Status Bar
+
+Controlled through:
+
+- `Application.DisplayStatusBar`
+
+### Scroll Bars
+
+Controlled through:
+
+- `Application.DisplayScrollBars`
+
+### Formula Bar
+
+Controlled through:
+
+- `Application.DisplayFormulaBar`
+
+## Window-level elements
+
+These are applied across the open Excel windows in the current instance.
+
+Managed elements:
+
+- Headings
+- Workbook Tabs
+- Gridlines
+
+### Typical characteristics
+
+- these are `Window` properties rather than `Application` properties
+- the core module applies them to each open Excel window in `Application.Windows`
+- the demo module’s sync behavior reads window-level state from `ActiveWindow`
+
+That last point is important: **apply** and **sync** are not the same operation.
+
+### Headings
+
+Controlled through:
+
+- `Window.DisplayHeadings`
+
+This affects row and column headings.
+
+### Workbook Tabs
+
+Controlled through:
+
+- `Window.DisplayWorkbookTabs`
+
+This affects the sheet-tab strip.
+
+### Gridlines
+
+Controlled through:
+
+- `Window.DisplayGridlines`
+
+This affects worksheet gridline visibility.
+
+## Window-frame element
+
+This category contains one element:
+
+- Title Bar
+
+### Why it is different
+
+Excel does not expose direct title-bar visibility control through the object model.
+
+So the toolkit uses WinAPI to update the style of the Excel window represented by:
+
+- `Application.Hwnd`
+
+### Implications
+
+Title-bar control is therefore:
+
+- Windows only
+- more environment-sensitive than the object-model elements
+- best effort rather than perfectly uniform across all Excel / Windows combinations
+
+## Scope summary table
+
+### Application-level
+- Ribbon
+- Status Bar
+- Scroll Bars
+- Formula Bar
+
+### Window-level
+- Headings
+- Workbook Tabs
+- Gridlines
+
+### Window-frame
+- Title Bar
+
+## Why scope matters in practice
+
+### Selective control
+
+If you call:
+
+```vb
+K_SetExcelUI Gridlines:=K_UI_Hide
+```
+
+the module applies that request to each open Excel window.
+
+If you call:
+
+```vb
+K_SetExcelUI StatusBar:=K_UI_Hide
+```
+
+the request applies at the application level.
+
+### Demo synchronization
+
+The demo sheet’s **Sync Checkboxes** feature uses:
+
+- direct application reads for application-level elements
+- `ActiveWindow` for window-level elements
+- WinAPI state read for Title Bar
+
+So the sync button is a useful convenience, but it is not a full per-window matrix of state.
+
+## Recommended mental model
+
+Use this model when reasoning about the toolkit:
+
+- **Application-level** = the Excel instance
+- **Window-level** = each open Excel window
+- **Title Bar** = the WinAPI frame on the Excel window represented by `Application.Hwnd`
+
+## Related wiki pages
+
+- `Core API`
+- `Demo Workbook`
+- `Title Bar / WinAPI Notes`
+- `Troubleshooting`
