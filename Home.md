@@ -30,8 +30,8 @@ Typical repository layout:
 ```text
 /README.md
 /src/M_EXCEL_UI.bas
-/src/M_EXCEL_UI_DEMO.bas
-/tests/M_EXCEL_UI_REGRESSION_TESTS.bas
+/demo/M_EXCEL_UI_DEMO.bas
+/test/M_EXCEL_UI_REGRESSION_TESTS.bas
 ```
 
 ## Module map
