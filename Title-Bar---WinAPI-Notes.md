@@ -24,9 +24,10 @@ So the module uses WinAPI to update the style of the Excel window represented by
 At a high level, the title-bar helper:
 
 1. reads the current window style
-2. changes specific frame-related style bits
-3. writes the updated style back
-4. asks Windows to recalculate / repaint the non-client frame
+2. snapshots the original style when needed
+3. changes specific frame-related style bits
+4. writes the updated style back
+5. asks Windows to recalculate / repaint the non-client frame
 
 Typical style bits involved include:
 
@@ -34,8 +35,9 @@ Typical style bits involved include:
 - `WS_SYSMENU`
 - `WS_MAXIMIZEBOX`
 - `WS_MINIMIZEBOX`
+- `WS_THICKFRAME`
 
-Depending on implementation version, frame-related behavior may also involve additional style considerations.
+The current implementation removes the sizing frame as part of the hide path and restores the original captured style on the show path.
 
 ## What “represented by `Application.Hwnd`” means
 
@@ -50,6 +52,18 @@ Application.Hwnd
 ```
 
 That is why title-bar behavior is narrower, more OS-sensitive, and less purely object-model-driven than the rest of the toolkit.
+
+## Original-style snapshot and restore
+
+The title-bar helper captures the original main-window style once, on first use.
+
+That matters because the show path is designed to restore the original captured style exactly rather than just reconstructing a generic “visible frame” combination each time.
+
+Practical implications:
+
+- the hide path removes the relevant frame-related style bits
+- the show path prefers exact restoration of the original style
+- this reduces the risk of drifting away from the Excel window’s prior style composition across repeated hide / show cycles
 
 ## Why results can be imperfect
 
@@ -89,6 +103,8 @@ The demo module and regression harness use WinAPI style reads to infer title-bar
 
 That is a practical solution, but it is still part of the same best-effort model.
 
+The regression harness specifically checks the caption-style bit through WinAPI state reads against the window represented by `Application.Hwnd`.
+
 ## Practical guidance
 
 ### Treat title-bar behavior differently from other UI elements
@@ -102,6 +118,22 @@ Use:
 ```vb
 Test_EXCEL_UI_RunTitleBarOnly
 ```
+
+This is the best focused runner when iterating on title-bar / WinAPI behavior.
+
+### Expect some environment sensitivity
+A correct API sequence does not guarantee pixel-identical visual results across every Excel and Windows combination.
+
+## What the title-bar helpers are responsible for
+
+In the current implementation, the title-bar path is mainly supported by helpers such as:
+
+- `K_TrySetTitleBarVisible`
+- `K_TryGetWindowStyle`
+- `K_TrySetWindowStyle`
+- `K_TryRefreshWindowFrame`
+
+These helpers are internal implementation details rather than part of the public API, but they explain the structure of the WinAPI path.
 
 ## Troubleshooting themes
 
