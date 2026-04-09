@@ -12,6 +12,12 @@ The toolkit manages three categories of UI surface:
 
 This distinction matters because not all Excel UI elements behave at the same scope.
 
+The same managed surfaces are used by:
+
+- the core API in `M_EXCEL_UI.bas`
+- the worksheet-based demo in `M_EXCEL_UI_DEMO.bas`
+- the regression harness in `M_EXCEL_UI_REGRESSION_TESTS.bas`
+
 ## Application-level elements
 
 These are controlled at the Excel application level.
@@ -123,7 +129,7 @@ Title-bar control is therefore:
 - more environment-sensitive than the object-model elements
 - best effort rather than perfectly uniform across all Excel / Windows combinations
 
-## Scope summary table
+## Scope summary
 
 ### Application-level
 - Ribbon
@@ -159,6 +165,14 @@ K_SetExcelUI StatusBar:=K_UI_Hide
 
 the request applies at the application level.
 
+The same scope rules also apply when using:
+
+```vb
+K_SetExcelUI_WithResult
+```
+
+The structured-result variant changes how diagnostics are returned, but it does not change the scope of the managed UI elements.
+
 ### Demo synchronization
 
 The demo sheet’s **Sync Checkboxes** feature uses:
@@ -169,6 +183,14 @@ The demo sheet’s **Sync Checkboxes** feature uses:
 
 So the sync button is a useful convenience, but it is not a full per-window matrix of state.
 
+### Regression testing
+
+The regression harness validates these surfaces according to their scope:
+
+- application-level assertions read from Excel application state
+- window-level assertions iterate `Application.Windows`
+- title-bar assertions use WinAPI against `Application.Hwnd`
+
 ## Recommended mental model
 
 Use this model when reasoning about the toolkit:
@@ -176,6 +198,37 @@ Use this model when reasoning about the toolkit:
 - **Application-level** = the Excel instance
 - **Window-level** = each open Excel window
 - **Title Bar** = the WinAPI frame on the Excel window represented by `Application.Hwnd`
+
+## Practical notes by surface
+
+### Most stable surfaces for everyday use
+
+In typical workbook-driven solutions, the most straightforward surfaces are:
+
+- Status Bar
+- Scroll Bars
+- Formula Bar
+- Headings
+- Workbook Tabs
+- Gridlines
+
+These are all controlled through the Excel object model.
+
+### Most environment-sensitive surface
+
+The most environment-sensitive surface is:
+
+- Title Bar
+
+This is because it is controlled through WinAPI rather than through Excel's object model.
+
+### Ribbon as a hybrid case
+
+Ribbon control sits between the two extremes:
+
+- it is not WinAPI-based
+- but it also is not exposed through a simple dedicated Boolean property
+- the toolkit therefore uses Excel4 macro calls and best-effort read / write helpers
 
 ## Related wiki pages
 
