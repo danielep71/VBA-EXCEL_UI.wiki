@@ -18,6 +18,7 @@ The harness is intended for:
 - release confidence
 - verifying tri-state behavior
 - validating convenience wrappers
+- validating the structured-result path
 - testing title-bar round-trips independently
 
 ## Quick start
@@ -25,6 +26,7 @@ The harness is intended for:
 Import:
 
 - `M_EXCEL_UI.bas`
+- `C_UIResult.cls`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
 
 Then run:
@@ -62,6 +64,8 @@ Use this when you want faster, less intrusive validation of:
 - selective show
 - no-op / leave-unchanged
 - convenience wrappers
+- structured-result clean success path
+- structured-result no-op / leave-unchanged success path
 
 ### `Test_EXCEL_UI_RunTitleBarOnly`
 Runs only the dedicated title-bar round-trip case.
@@ -90,6 +94,20 @@ Checks:
 
 - `K_HideExcelUI`
 - `K_ShowExcelUI`
+
+### Structured-result clean success path
+Checks that `K_SetExcelUI_WithResult`:
+
+- returns a result object
+- reports success when no failures occur
+- records zero failures in a clean success path
+
+### Structured-result no-op / leave-unchanged path
+Checks that `K_SetExcelUI_WithResult`:
+
+- respects omitted-argument semantics
+- leaves managed UI unchanged when called with no arguments
+- reports a clean success result for that no-op path
 
 ### Title-bar round-trip
 Checks that title bar can be hidden and then shown again through the public API.
@@ -123,6 +141,12 @@ It also writes readable log lines to the Immediate Window to show:
 - pass status
 - failure details
 
+For the structured-result path, the harness also asserts:
+
+- object exists
+- `Succeeded`
+- `FailureCount`
+
 ## Environment sensitivity
 
 The most stable areas are usually:
@@ -154,6 +178,7 @@ That is why the harness includes dedicated helper readers and writers for those 
 Good times to run it:
 
 - after changing `K_SetExcelUI`
+- after changing `K_SetExcelUI_WithResult`
 - after changing any WinAPI title-bar helper
 - after changing demo sync logic that depends on current state reads
 - before publishing or tagging a repository update
