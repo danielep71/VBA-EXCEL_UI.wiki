@@ -15,6 +15,8 @@ It provides:
 - preset selection profiles
 - worksheet notes explaining scope and restore semantics
 
+The demo is intended for interactive validation and visual demonstration of the toolkit rather than for production UI orchestration.
+
 ## Main public procedures
 
 - `Demo_ShowSelectedExcelUI`
@@ -46,6 +48,10 @@ This creates or rebuilds a worksheet named:
 Demo
 ```
 
+Repository note:
+
+- the repository also includes a sample workbook asset: `EXCEL_UI_DEMO.xlsm`
+
 ## What the builder creates
 
 The builder creates:
@@ -69,6 +75,12 @@ This is important.
 
 The check boxes do **not** mean “currently hidden” or “currently shown” in the abstract.  
 They represent the **selection set** for the next action.
+
+This mirrors the tri-state contract of the core API:
+
+- selected + SHOW action => apply `K_UI_Show`
+- selected + HIDE action => apply `K_UI_Hide`
+- not selected => effectively leave unchanged
 
 ## Demo controls
 
@@ -95,6 +107,8 @@ Behavior by scope:
 - window-level: read from `ActiveWindow`
 - title bar: read from WinAPI on `Application.Hwnd`
 
+This is a convenience synchronization feature for the demo surface. It is not a persistent user-state restore mechanism.
+
 #### `SELECT ALL`
 Checks all check boxes.
 
@@ -106,11 +120,29 @@ Clears all check boxes.
 #### `KIOSK`
 Broad selection profile covering all managed UI elements.
 
+Typical intent:
+
+- strong shell reduction
+- presentation-oriented workbook usage
+- highly constrained Excel chrome
+
 #### `ANALYST`
 Selection profile oriented toward worksheet navigation and analysis aids.
 
+Typical intent:
+
+- keep worksheet usability features more available
+- reduce only selected application chrome
+- support exploratory workbook use
+
 #### `MINIMAL`
 Selection profile oriented toward major application chrome rather than worksheet aids.
+
+Typical intent:
+
+- lighter shell
+- preserve more worksheet context than a kiosk-style selection
+- useful midpoint between full visibility and aggressive hiding
 
 Important:
 
@@ -131,11 +163,14 @@ Window-level:
 - `chkHeadings`
 - `chkWorkbookTabs`
 - `chkGridlines`
+
+Window-frame:
+
 - `chkTitleBar`
 
 ## Notes rendered on the sheet
 
-The builder writes two explanatory note areas.
+The builder writes explanatory note areas directly on the sheet.
 
 ### Scope / semantics note
 Explains:
@@ -155,12 +190,13 @@ Explains that:
 
 `Demo_CreateExcelUISheet` performs a destructive rebuild of the `Demo` sheet.
 
-That means it clears:
+That means it clears or recreates demo-related content such as:
 
 - cell contents
 - formatting
 - shapes
-- OLEObjects
+- Forms controls
+- OLEObjects, when present
 
 Do not store unrelated information on the `Demo` sheet.
 
@@ -170,6 +206,38 @@ The builder creates **Forms** check boxes.
 
 The demo read/write helpers can also work with **ActiveX** check boxes when present, but the builder itself creates Forms controls.
 
+## Scope notes
+
+The demo intentionally spans multiple UI scopes:
+
+### Application-level scope
+These affect the current Excel application instance:
+
+- Ribbon
+- Status Bar
+- Scroll Bars
+- Formula Bar
+
+### Window-level scope
+These are applied across the open Excel windows in the current instance by the core API, while demo synchronization reads from `ActiveWindow`:
+
+- Headings
+- Workbook Tabs
+- Gridlines
+
+### Title-bar scope
+Title-bar control is WinAPI-based and targets the Excel window represented by `Application.Hwnd`.
+
+This is narrower and more implementation-specific than the object-model surfaces.
+
+## Dependencies
+
+The demo module depends on the core module:
+
+- `M_EXCEL_UI.bas`
+
+It does **not** require `C_UIResult.cls` for its normal worksheet-driven behavior, because the demo is built around the fire-and-forget public API.
+
 ## Best use cases
 
 The demo workbook is useful for:
@@ -178,6 +246,16 @@ The demo workbook is useful for:
 - validating UI behavior interactively
 - explaining tri-state semantics to non-technical users
 - demonstrating scope differences between application-level and window-level elements
+- checking practical title-bar behavior in a real Excel session
+- supporting release validation before publishing repository changes
+
+## Limitations relevant to the demo
+
+- Windows only
+- window-level synchronization reads from `ActiveWindow`
+- title-bar synchronization is WinAPI-based
+- the demo-sheet builder performs a destructive rebuild of the `Demo` sheet
+- the demo is intended for interactive validation, not for preserving user-specific shell preferences
 
 ## Related wiki pages
 
