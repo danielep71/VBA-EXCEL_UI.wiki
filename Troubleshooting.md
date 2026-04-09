@@ -134,6 +134,81 @@ That means:
 ### Recommendation
 Use the log lines as diagnostic hints rather than assuming total failure.
 
+## `K_SetExcelUI_WithResult` reports failures
+
+### Symptoms
+- `R.Succeeded` is `False`
+- `R.FailureCount` is greater than `0`
+- `R.Failure(1)` contains an element-level diagnostic entry
+
+### Meaning
+The structured-result path mirrors the same best-effort behavior as `K_SetExcelUI`, but returns diagnostics as data rather than relying only on Immediate Window logging.
+
+A failure in the result object does **not** automatically mean that every requested UI change failed.
+
+It means that one or more requested elements recorded a failure.
+
+### What to check
+- inspect `R.FailureCount`
+- inspect each `R.Failure(i)` entry
+- verify which requested UI elements actually changed successfully
+- compare the structured-result output with any Immediate Window diagnostics
+
+### Example
+
+```vb
+Dim R As C_UIResult
+Dim i As Long
+
+Set R = K_SetExcelUI_WithResult( _
+            Ribbon:=K_UI_Hide, _
+            StatusBar:=K_UI_Hide, _
+            TitleBar:=K_UI_Hide)
+
+If Not R.Succeeded Then
+    For i = 1 To R.FailureCount
+        Debug.Print R.Failure(i)
+    Next i
+End If
+```
+
+## `K_SetExcelUI_WithResult` is missing or does not compile
+
+### Symptoms
+- compile error on `K_SetExcelUI_WithResult`
+- compile error on `C_UIResult`
+- user-defined type or class not defined
+
+### Likely cause
+The structured-result path depends on the class module:
+
+- `C_UIResult.cls`
+
+### What to check
+- confirm `M_EXCEL_UI.bas` is imported
+- confirm `C_UIResult.cls` is imported
+- confirm the class name is exactly `C_UIResult`
+
+## Regression tests fail to compile
+
+### Symptoms
+- compile errors in the regression module
+- structured-result assertions do not compile
+
+### Likely cause
+The regression harness now includes structured-result cases and therefore depends on:
+
+- `M_EXCEL_UI.bas`
+- `C_UIResult.cls`
+- `M_EXCEL_UI_REGRESSION_TESTS.bas`
+
+### What to check
+Import all three components before running:
+
+```vb
+Test_EXCEL_UI_RunCore
+```
+
 ## Related wiki pages
 
 - `Core API`
