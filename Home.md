@@ -5,6 +5,7 @@ Welcome to the wiki for **EXCEL_UI**, a VBA toolkit for controlling the Excel UI
 This project provides:
 
 - a **core module** for applying Excel UI visibility changes through a safe tri-state API
+- a **structured result class** for callers that want diagnostics as data rather than only Immediate Window logging
 - a **demo module** for building and driving a worksheet-based showcase
 - a **regression test module** for validating the public behavior of the toolkit
 
@@ -30,11 +31,13 @@ Typical repository layout:
 ```text
 /README.md
 /src/M_EXCEL_UI.bas
+/src/C_UIResult.cls
 /demo/M_EXCEL_UI_DEMO.bas
+/demo/EXCEL_UI_DEMO.xlsm
 /test/M_EXCEL_UI_REGRESSION_TESTS.bas
 ```
 
-## Module map
+## Component map
 
 ### `M_EXCEL_UI.bas`
 Core Excel UI control module.
@@ -43,8 +46,19 @@ Public surface:
 
 - `K_UIVisibility`
 - `K_SetExcelUI`
+- `K_SetExcelUI_WithResult`
 - `K_HideExcelUI`
 - `K_ShowExcelUI`
+
+### `C_UIResult.cls`
+Lightweight structured result object used by `K_SetExcelUI_WithResult`.
+
+Public surface:
+
+- `Succeeded`
+- `FailureCount`
+- `Failure(Index)`
+- `AddFailure`
 
 ### `M_EXCEL_UI_DEMO.bas`
 Worksheet-based demo and demo-sheet builder.
@@ -110,7 +124,17 @@ This avoids the ambiguity of omitted Boolean arguments and makes the caller's in
 
 ### Best-effort processing
 
-`K_SetExcelUI` is designed so that one failed UI element does not prevent the rest of the requested changes from being attempted.
+`K_SetExcelUI` and `K_SetExcelUI_WithResult` are designed so that one failed UI element does not prevent the rest of the requested changes from being attempted.
+
+### Fire-and-forget vs structured diagnostics
+
+The toolkit provides two complementary entry points:
+
+- `K_SetExcelUI`  
+  Best-effort, fail-soft application with diagnostics written to the Immediate Window.
+
+- `K_SetExcelUI_WithResult`  
+  Best-effort, fail-soft application that returns a `C_UIResult` object containing any recorded failures.
 
 ### Title-bar control
 
@@ -122,6 +146,7 @@ Excel does not expose title-bar visibility directly through the object model, so
 Import:
 
 - `M_EXCEL_UI.bas`
+- `C_UIResult.cls`
 
 Example:
 
@@ -137,6 +162,27 @@ K_SetExcelUI _
     TitleBar:=K_UI_Hide
 ```
 
+Structured-result variant:
+
+```vb
+Dim R As C_UIResult
+
+Set R = K_SetExcelUI_WithResult( _
+            Ribbon:=K_UI_Hide, _
+            StatusBar:=K_UI_Show, _
+            ScrollBars:=K_UI_Hide, _
+            FormulaBar:=K_UI_LeaveUnchanged, _
+            Headings:=K_UI_Hide, _
+            WorkbookTabs:=K_UI_Hide, _
+            Gridlines:=K_UI_Hide, _
+            TitleBar:=K_UI_Hide)
+
+If Not R.Succeeded Then
+    Debug.Print "Failure count: " & R.FailureCount
+    Debug.Print R.Failure(1)
+End If
+```
+
 Convenience wrappers:
 
 ```vb
@@ -148,6 +194,7 @@ K_ShowExcelUI
 Import:
 
 - `M_EXCEL_UI.bas`
+- `C_UIResult.cls`
 - `M_EXCEL_UI_DEMO.bas`
 
 Then run:
@@ -168,6 +215,7 @@ This creates or rebuilds a `Demo` worksheet with:
 Import:
 
 - `M_EXCEL_UI.bas`
+- `C_UIResult.cls`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
 
 Run:
@@ -182,6 +230,17 @@ Then, when appropriate:
 Test_EXCEL_UI_RunTitleBarOnly
 Test_EXCEL_UI_RunAll
 ```
+
+The regression harness validates:
+
+- show-all baseline behavior
+- selective hide
+- selective show
+- leave-unchanged / no-op semantics
+- convenience wrappers
+- title-bar hide / show round-trip
+- structured-result clean success path
+- structured-result no-op / leave-unchanged success path
 
 ## Known limitations
 
@@ -212,5 +271,5 @@ Use the wiki in this order:
 
 - Ribbon control relies on `Application.ExecuteExcel4Macro`
 - Title-bar control targets the Excel window represented by `Application.Hwnd`
+- `K_SetExcelUI_WithResult` depends on `C_UIResult.cls`
 - The toolkit is designed for practical workbook UI control, demos, and regression validation rather than for persistent per-user shell personalization
-
