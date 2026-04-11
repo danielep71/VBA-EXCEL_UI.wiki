@@ -137,77 +137,71 @@ Use the log lines as diagnostic hints rather than assuming total failure.
 ## `K_SetExcelUI_WithResult` reports failures
 
 ### Symptoms
-- `R.Succeeded` is `False`
-- `R.FailureCount` is greater than `0`
-- `R.Failure(1)` contains an element-level diagnostic entry
+- the Boolean result is `False`
+- `FailureCount` is greater than `0`
+- `FailureList(1)` contains an element-level diagnostic entry
 
 ### Meaning
 The structured-result path mirrors the same best-effort behavior as `K_SetExcelUI`, but returns diagnostics as data rather than relying only on Immediate Window logging.
 
-A failure in the result object does **not** automatically mean that every requested UI change failed.
+A `False` result does **not** automatically mean that every requested UI change failed.
 
 It means that one or more requested elements recorded a failure.
 
 ### What to check
-- inspect `R.FailureCount`
-- inspect each `R.Failure(i)` entry
+- inspect `FailureCount`
+- inspect each `FailureList(i)` entry
 - verify which requested UI elements actually changed successfully
 - compare the structured-result output with any Immediate Window diagnostics
 
-### Example
-
-```vb
-Dim R As C_UIResult
-Dim i As Long
-
-Set R = K_SetExcelUI_WithResult( _
-            Ribbon:=K_UI_Hide, _
-            StatusBar:=K_UI_Hide, _
-            TitleBar:=K_UI_Hide)
-
-If Not R.Succeeded Then
-    For i = 1 To R.FailureCount
-        Debug.Print R.Failure(i)
-    Next i
-End If
-```
-
-## `K_SetExcelUI_WithResult` is missing or does not compile
+## Explicit reset does not restore everything perfectly
 
 ### Symptoms
-- compile error on `K_SetExcelUI_WithResult`
-- compile error on `C_UIResult`
-- user-defined type or class not defined
+- reset restores most UI state, but not every window exactly
+- one window differs after reset
+- reset looks correct in one window but not another
 
 ### Likely cause
-The structured-result path depends on the class module:
+The explicit snapshot / reset path is best effort for per-window restore. It captures and restores window-level state by index across `Application.Windows`.
 
-- `C_UIResult.cls`
+If the open-window set or order changed between capture and reset, restore can only be approximate.
 
 ### What to check
-- confirm `M_EXCEL_UI.bas` is imported
-- confirm `C_UIResult.cls` is imported
-- confirm the class name is exactly `C_UIResult`
+- whether workbook windows were opened or closed after capture
+- whether window ordering changed between capture and reset
+- whether the title-bar state itself restored correctly
 
-## Regression tests fail to compile
+## Reset says no snapshot is available
 
 ### Symptoms
-- compile errors in the regression module
-- structured-result assertions do not compile
+- reset does nothing
+- the demo Reset State button warns that no snapshot exists
 
 ### Likely cause
-The regression harness now includes structured-result cases and therefore depends on:
+No explicit snapshot has been captured yet, or it has already been cleared.
 
-- `M_EXCEL_UI.bas`
-- `C_UIResult.cls`
-- `M_EXCEL_UI_REGRESSION_TESTS.bas`
-
-### What to check
-Import all three components before running:
+### What to do
+Use:
 
 ```vb
-Test_EXCEL_UI_RunCore
+K_CaptureExcelUIState
 ```
+
+or the demo’s **CAPTURE STATE** button first.
+
+## Flicker still occurs
+
+### Symptoms
+- the screen redraw still flickers slightly
+- title bar or Ribbon still visibly refreshes
+
+### Meaning
+The module now suppresses `ScreenUpdating` where possible and skips many no-op writes, but:
+
+- Ribbon refresh is not purely worksheet redraw
+- WinAPI non-client frame refresh is not controlled solely by `ScreenUpdating`
+
+So reduced redraw helps, but it does not fully eliminate all visible UI churn.
 
 ## Related wiki pages
 
