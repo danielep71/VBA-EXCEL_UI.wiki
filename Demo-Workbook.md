@@ -6,6 +6,9 @@ This page explains the worksheet-based demo provided by `M_EXCEL_UI_DEMO.bas`.
 
 The demo module turns the core API into a clickable workbook showcase.
 
+<img width="746" height="1098" alt="image" src="https://github.com/user-attachments/assets/a7a58406-a3a8-40fa-85dd-199760ab6e9b" />
+
+
 It provides:
 
 - a builder that creates or rebuilds the demo sheet
