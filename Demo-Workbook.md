@@ -13,6 +13,7 @@ It provides:
 - sync-from-current-state support
 - selection helpers
 - preset selection profiles
+- explicit snapshot workflow buttons
 - worksheet notes explaining scope and restore semantics
 
 The demo is intended for interactive validation and visual demonstration of the toolkit rather than for production UI orchestration.
@@ -27,6 +28,8 @@ The demo is intended for interactive validation and visual demonstration of the 
 - `Demo_PresetKiosk`
 - `Demo_PresetAnalyst`
 - `Demo_PresetMinimal`
+- `Demo_CaptureCurrentExcelUIState`
+- `Demo_ResetExcelUIToCapturedState`
 - `Demo_CreateExcelUISheet`
 
 ## Quick start
@@ -62,6 +65,7 @@ The builder creates:
 - Forms check boxes
 - action buttons
 - preset buttons
+- state buttons
 - explanatory note blocks
 
 ## Check-box semantics
@@ -120,34 +124,29 @@ Clears all check boxes.
 #### `KIOSK`
 Broad selection profile covering all managed UI elements.
 
-Typical intent:
-
-- strong shell reduction
-- presentation-oriented workbook usage
-- highly constrained Excel chrome
-
 #### `ANALYST`
 Selection profile oriented toward worksheet navigation and analysis aids.
 
-Typical intent:
-
-- keep worksheet usability features more available
-- reduce only selected application chrome
-- support exploratory workbook use
-
 #### `MINIMAL`
 Selection profile oriented toward major application chrome rather than worksheet aids.
-
-Typical intent:
-
-- lighter shell
-- preserve more worksheet context than a kiosk-style selection
-- useful midpoint between full visibility and aggressive hiding
 
 Important:
 
 - the preset buttons only change selections
 - they do **not** apply SHOW or HIDE by themselves
+
+### Explicit state buttons
+
+#### `CAPTURE STATE`
+Delegates to `K_CaptureExcelUIState` and stores the current managed UI baseline explicitly.
+
+#### `RESET STATE`
+Delegates to `K_ResetExcelUIToSnapshot` and then resynchronizes the check boxes to the current visible state.
+
+Important:
+
+- `RESET STATE` only makes sense after a successful explicit capture
+- it is separate from `K_ShowExcelUI`
 
 ## Expected check-box names
 
@@ -185,6 +184,7 @@ Explains that:
 
 - `K_ShowExcelUI` shows all managed UI
 - it does **not** restore a previously captured user-specific UI state
+- `CAPTURE STATE` / `RESET STATE` exist for explicit snapshot / restore
 
 ## Rebuilding behavior
 
@@ -236,8 +236,6 @@ The demo module depends on the core module:
 
 - `M_EXCEL_UI.bas`
 
-It does **not** require `C_UIResult.cls` for its normal worksheet-driven behavior, because the demo is built around the fire-and-forget public API.
-
 ## Best use cases
 
 The demo workbook is useful for:
@@ -247,6 +245,7 @@ The demo workbook is useful for:
 - explaining tri-state semantics to non-technical users
 - demonstrating scope differences between application-level and window-level elements
 - checking practical title-bar behavior in a real Excel session
+- capturing a baseline before experimenting with shell changes
 - supporting release validation before publishing repository changes
 
 ## Limitations relevant to the demo
@@ -255,7 +254,7 @@ The demo workbook is useful for:
 - window-level synchronization reads from `ActiveWindow`
 - title-bar synchronization is WinAPI-based
 - the demo-sheet builder performs a destructive rebuild of the `Demo` sheet
-- the demo is intended for interactive validation, not for preserving user-specific shell preferences
+- the demo is intended for interactive validation, not for preserving user-specific shell preferences automatically
 
 ## Related wiki pages
 
