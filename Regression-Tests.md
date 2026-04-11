@@ -19,6 +19,8 @@ The harness is intended for:
 - verifying tri-state behavior
 - validating convenience wrappers
 - validating the structured-result path
+- validating the explicit snapshot / reset path
+- checking the new reduced-redraw behavior indirectly
 - testing title-bar round-trips independently
 
 ## Quick start
@@ -26,7 +28,6 @@ The harness is intended for:
 Import:
 
 - `M_EXCEL_UI.bas`
-- `C_UIResult.cls`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
 
 Then run:
@@ -66,6 +67,10 @@ Use this when you want faster, less intrusive validation of:
 - convenience wrappers
 - structured-result clean success path
 - structured-result no-op / leave-unchanged success path
+- structured-result clean success path without `FailureList` capture
+- explicit snapshot lifecycle
+- reset without snapshot
+- `ScreenUpdating` preservation around quiet-update behavior
 
 ### `Test_EXCEL_UI_RunTitleBarOnly`
 Runs only the dedicated title-bar round-trip case.
@@ -98,19 +103,45 @@ Checks:
 ### Structured-result clean success path
 Checks that `K_SetExcelUI_WithResult`:
 
-- returns a result object
-- reports success when no failures occur
-- records zero failures in a clean success path
+- returns `True`
+- reports zero failures
+- leaves `FailureList` empty in a clean success path
+- applies the requested state correctly
 
 ### Structured-result no-op / leave-unchanged path
 Checks that `K_SetExcelUI_WithResult`:
 
 - respects omitted-argument semantics
 - leaves managed UI unchanged when called with no arguments
-- reports a clean success result for that no-op path
+- returns a clean success result
+
+### Structured-result success without failure-list capture
+Checks that callers can rely on:
+
+- Boolean success
+- `FailureCount`
+
+without needing to supply `FailureList`.
 
 ### Title-bar round-trip
 Checks that title bar can be hidden and then shown again through the public API.
+
+### Explicit snapshot lifecycle
+Checks the explicit capture/reset flow:
+
+- clear snapshot
+- confirm no snapshot exists
+- capture current UI state
+- confirm snapshot exists
+- mutate UI
+- reset to captured snapshot
+- clear the snapshot again
+
+### Reset without snapshot
+Checks that reset behaves as a fail-soft no-op when no snapshot exists.
+
+### `ScreenUpdating` preservation
+Checks that the quiet-update behavior does not leave `Application.ScreenUpdating` in the wrong state after the operation completes.
 
 ## State management
 
@@ -143,9 +174,15 @@ It also writes readable log lines to the Immediate Window to show:
 
 For the structured-result path, the harness also asserts:
 
-- object exists
-- `Succeeded`
+- Boolean success
 - `FailureCount`
+- `FailureList` state when captured
+
+For the explicit snapshot path, the harness also asserts:
+
+- snapshot availability flag behavior
+- reset-to-snapshot behavior
+- clear-snapshot behavior
 
 ## Environment sensitivity
 
@@ -172,6 +209,7 @@ That is why the harness includes dedicated helper readers and writers for those 
 - Ribbon state reading is best effort
 - window-level state depends on the currently open Excel windows
 - restoration is best effort
+- visual flicker itself is not directly assertable, only the state behavior behind the reduced-redraw changes
 
 ## When to run the harness
 
@@ -179,6 +217,7 @@ Good times to run it:
 
 - after changing `K_SetExcelUI`
 - after changing `K_SetExcelUI_WithResult`
+- after changing the explicit snapshot / reset API
 - after changing any WinAPI title-bar helper
 - after changing demo sync logic that depends on current state reads
 - before publishing or tagging a repository update
