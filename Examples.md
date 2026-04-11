@@ -69,53 +69,44 @@ K_SetExcelUI _
     Gridlines:=K_UI_Hide
 ```
 
-Effect:
-
-- Ribbon hidden
-- Status Bar shown
-- Formula Bar untouched
-- Gridlines hidden
-- all omitted elements untouched
-
 ## Example 7: Structured diagnostics with `K_SetExcelUI_WithResult`
 
 Use when the caller needs to inspect the outcome programmatically.
 
 ```vb
-Dim R As C_UIResult
+Dim OK As Boolean
+Dim FailureCount As Long
+Dim FailureList As Variant
+Dim i As Long
 
-Set R = K_SetExcelUI_WithResult( _
-            Ribbon:=K_UI_Hide, _
-            StatusBar:=K_UI_Show, _
-            Gridlines:=K_UI_Hide)
+OK = K_SetExcelUI_WithResult( _
+        Ribbon:=K_UI_Hide, _
+        StatusBar:=K_UI_Show, _
+        Gridlines:=K_UI_Hide, _
+        FailureCount:=FailureCount, _
+        FailureList:=FailureList)
 
-If R.Succeeded Then
+If OK Then
     Debug.Print "UI update completed cleanly."
 Else
-    Debug.Print "Failure count: " & R.FailureCount
-    Debug.Print R.Failure(1)
+    For i = 1 To FailureCount
+        Debug.Print FailureList(i)
+    Next i
 End If
 ```
 
-## Example 8: Iterate all recorded failures
+## Example 8: Structured diagnostics without `FailureList`
 
-Use when you want to inspect every recorded element-level failure.
+Use when you only need a success flag and failure count.
 
 ```vb
-Dim R As C_UIResult
-Dim i As Long
+Dim OK As Boolean
+Dim FailureCount As Long
 
-Set R = K_SetExcelUI_WithResult( _
-            Ribbon:=K_UI_Hide, _
-            StatusBar:=K_UI_Hide, _
-            ScrollBars:=K_UI_Hide, _
-            FormulaBar:=K_UI_Hide)
-
-If Not R.Succeeded Then
-    For i = 1 To R.FailureCount
-        Debug.Print R.Failure(i)
-    Next i
-End If
+OK = K_SetExcelUI_WithResult( _
+        Ribbon:=K_UI_Hide, _
+        StatusBar:=K_UI_Hide, _
+        FailureCount:=FailureCount)
 ```
 
 ## Example 9: Build the demo sheet
@@ -142,8 +133,7 @@ Demo_PresetAnalyst
 
 This updates the demo check boxes to an analyst-oriented selection profile.
 
-It does **not** apply SHOW or HIDE by itself.  
-You still need to press or run the action you want afterward.
+It does **not** apply SHOW or HIDE by itself.
 
 ## Example 12: Run core regression tests
 
@@ -167,11 +157,6 @@ One practical sequence is:
 
 ```vb
 Demo_PresetKiosk
-```
-
-then:
-
-```vb
 Demo_HideSelectedExcelUI
 ```
 
@@ -201,35 +186,26 @@ K_SetExcelUI
 
 This is useful when validating that omitted arguments do not mutate state.
 
-## Example 17: Visible baseline before regression testing
-
-A common validation sequence is:
+## Example 17: Explicit capture / mutate / reset
 
 ```vb
-K_ShowExcelUI
-Test_EXCEL_UI_RunCore
+K_CaptureExcelUIState
+K_HideExcelUI
+K_ResetExcelUIToSnapshot
 ```
 
-Use this when you want to start from a fully visible managed shell before a regression pass.
+Use when you want to experiment with a constrained shell and then return to a captured baseline.
 
-## Example 18: Structured-result no-op validation
-
-Use when you want to verify that the structured-result path also respects leave-unchanged semantics.
+## Example 18: Demo snapshot flow
 
 ```vb
-Dim R As C_UIResult
-
-Set R = K_SetExcelUI_WithResult
-
-Debug.Print R.Succeeded
-Debug.Print R.FailureCount
+Demo_CaptureCurrentExcelUIState
+Demo_PresetKiosk
+Demo_HideSelectedExcelUI
+Demo_ResetExcelUIToCapturedState
 ```
 
-Expected intent:
-
-- no managed UI element is changed
-- `Succeeded` should remain `True`
-- `FailureCount` should remain `0`
+This is the most user-friendly state lifecycle in the demo workbook.
 
 ## Related wiki pages
 
