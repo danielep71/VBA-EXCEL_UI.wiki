@@ -45,7 +45,8 @@ Notes:
 
 - Ribbon control is not exposed through a simple dedicated Boolean property
 - behavior may vary somewhat depending on host configuration
-- the demo and regression helpers use best-effort readers / writers for Ribbon state
+- the module uses best-effort readers / writers for Ribbon state
+- reduced redraw cannot fully suppress Ribbon refresh effects
 
 ### Status Bar
 
@@ -172,6 +173,16 @@ K_SetExcelUI_WithResult
 ```
 
 The structured-result variant changes how diagnostics are returned, but it does not change the scope of the managed UI elements.
+
+### Explicit snapshot / reset
+
+The explicit snapshot / reset path stores:
+
+- application-level state
+- per-window state by index
+- title-bar state best effort
+
+That means restore is best effort when the open-window set or order changes between capture and reset.
 
 ### Demo synchronization
 
