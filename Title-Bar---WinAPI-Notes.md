@@ -55,15 +55,17 @@ That is why title-bar behavior is narrower, more OS-sensitive, and less purely o
 
 ## Original-style snapshot and restore
 
-The title-bar helper captures the original main-window style once, on first use.
+The title-bar helper captures the original main-window style against the current `Application.Hwnd`.
 
 That matters because the show path is designed to restore the original captured style exactly rather than just reconstructing a generic “visible frame” combination each time.
 
 Practical implications:
 
 - the hide path removes the relevant frame-related style bits
-- the show path prefers exact restoration of the original style
-- this reduces the risk of drifting away from the Excel window’s prior style composition across repeated hide / show cycles
+- the show path prefers exact restoration of the original style for the current handle
+- the cache follows `Application.Hwnd` if the effective Excel main window is recreated
+
+This reduces the risk of drifting away from the Excel window’s prior style composition across repeated hide / show cycles.
 
 ## Why results can be imperfect
 
@@ -99,7 +101,7 @@ This tells Windows to recalculate and repaint the non-client frame.
 
 ## Reading title-bar state
 
-The demo module and regression harness use WinAPI style reads to infer title-bar visibility from the relevant style bits.
+The module, demo, and regression harness use WinAPI style reads to infer title-bar visibility from the relevant style bits.
 
 That is a practical solution, but it is still part of the same best-effort model.
 
@@ -129,24 +131,12 @@ A correct API sequence does not guarantee pixel-identical visual results across 
 In the current implementation, the title-bar path is mainly supported by helpers such as:
 
 - `K_TrySetTitleBarVisible`
+- `K_TryGetTitleBarVisible`
 - `K_TryGetWindowStyle`
 - `K_TrySetWindowStyle`
 - `K_TryRefreshWindowFrame`
 
 These helpers are internal implementation details rather than part of the public API, but they explain the structure of the WinAPI path.
-
-## Troubleshooting themes
-
-When title-bar behavior looks imperfect, common causes include:
-
-- residual non-client frame rendering
-- window-state differences
-- Excel-version differences
-- environment-specific DWM behavior
-
-See also:
-
-- `Troubleshooting`
 
 ## Related wiki pages
 
