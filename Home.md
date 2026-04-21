@@ -82,17 +82,6 @@ Public runners:
 - `Test_EXCEL_UI_RunCore`
 - `Test_EXCEL_UI_RunTitleBarOnly`
 
-### `M_TEST_HELPERS.bas`
-Shared test support module.
-
-This module provides reusable helpers for:
-
-- assertion support
-- runtime error formatting
-- logging
-- wait and timer plumbing
-- generic test utilities used by regression modules
-
 ## Managed UI elements
 
 ### Application-level
@@ -254,7 +243,6 @@ Import:
 
 - `M_EXCEL_UI.bas`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
-- `M_TEST_HELPERS.bas`
 
 Run:
 
