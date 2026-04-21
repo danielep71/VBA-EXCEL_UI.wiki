@@ -18,6 +18,9 @@ It provides:
 
 The demo is intended for interactive validation and visual demonstration of the toolkit rather than for production UI orchestration.
 
+<img width="1472" height="1300" alt="demo sheet" src="https://github.com/user-attachments/assets/4449a75c-42c3-4d70-b01f-81a8a382d420" />
+
+
 ## Main public procedures
 
 - `Demo_CreateDemoSheet`
