@@ -1,6 +1,6 @@
-# EXCEL_UI Wiki
+# EXCEL UI Wiki
 
-Welcome to the wiki for **EXCEL_UI**, a VBA toolkit for controlling the Excel UI shell on Windows.
+Welcome to the wiki for **EXCEL UI**, a VBA toolkit for controlling the Excel UI shell on Windows.
 
 This repository provides:
 
