@@ -14,29 +14,29 @@
 ### Core workflows
 
 - **Selective control**
-  - `K_SetExcelUI`
-  - `K_SetExcelUI_WithResult`
+  - `UI_SetExcelUI`
+  - `UI_SetExcelUI_WithResult`
 
 - **Full managed shell**
-  - `K_HideExcelUI`
-  - `K_ShowExcelUI`
+  - `UI_HideExcelUI`
+  - `UI_ShowExcelUI`
 
 - **Explicit state lifecycle**
-  - `K_CaptureExcelUIState`
-  - `K_ResetExcelUIToSnapshot`
-  - `K_HasExcelUIStateSnapshot`
-  - `K_ClearExcelUIStateSnapshot`
+  - `UI_CaptureExcelUIState`
+  - `UI_ResetExcelUIToSnapshot`
+  - `UI_HasExcelUIStateSnapshot`
+  - `UI_ClearExcelUIStateSnapshot`
 
 ---
 
 ### Demo workbook
 
-- `Demo_CreateExcelUISheet`
-- `Demo_ShowSelectedExcelUI`
-- `Demo_HideSelectedExcelUI`
-- `Demo_SyncCheckBoxesToCurrentUI`
-- `Demo_CaptureCurrentExcelUIState`
-- `Demo_ResetExcelUIToCapturedState`
+- `Demo_CreateDemoSheet`
+- `Demo_ShowSelectedUI`
+- `Demo_HideSelectedUI`
+- `Demo_SyncCheckBoxesToUI`
+- `Demo_CaptureUIState`
+- `Demo_ResetUIToCapturedState`
 
 ---
 

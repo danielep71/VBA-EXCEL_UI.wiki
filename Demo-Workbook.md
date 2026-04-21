@@ -6,13 +6,10 @@ This page explains the worksheet-based demo provided by `M_EXCEL_UI_DEMO.bas`.
 
 The demo module turns the core API into a clickable workbook showcase.
 
-<img width="746" height="1098" alt="image" src="https://github.com/user-attachments/assets/a7a58406-a3a8-40fa-85dd-199760ab6e9b" />
-
-
 It provides:
 
 - a builder that creates or rebuilds the demo sheet
-- check-box-driven selective show / hide control
+- check-box-driven selective show and hide control
 - sync-from-current-state support
 - selection helpers
 - preset selection profiles
@@ -23,17 +20,17 @@ The demo is intended for interactive validation and visual demonstration of the 
 
 ## Main public procedures
 
-- `Demo_ShowSelectedExcelUI`
-- `Demo_HideSelectedExcelUI`
-- `Demo_SyncCheckBoxesToCurrentUI`
+- `Demo_CreateDemoSheet`
+- `Demo_ShowSelectedUI`
+- `Demo_HideSelectedUI`
+- `Demo_SyncCheckBoxesToUI`
 - `Demo_SelectAllUI`
 - `Demo_ClearAllUI`
 - `Demo_PresetKiosk`
 - `Demo_PresetAnalyst`
 - `Demo_PresetMinimal`
-- `Demo_CaptureCurrentExcelUIState`
-- `Demo_ResetExcelUIToCapturedState`
-- `Demo_CreateExcelUISheet`
+- `Demo_CaptureUIState`
+- `Demo_ResetUIToCapturedState`
 
 ## Quick start
 
@@ -45,13 +42,13 @@ Import:
 Then run:
 
 ```vb
-Demo_CreateExcelUISheet
+Demo_CreateDemoSheet
 ```
 
 This creates or rebuilds a worksheet named:
 
 ```text
-Demo
+DEMO_UI
 ```
 
 Repository note:
@@ -62,7 +59,7 @@ Repository note:
 
 The builder creates:
 
-- title / subtitle area
+- title and subtitle area
 - application-level section
 - window-level section
 - Forms check boxes
@@ -80,13 +77,12 @@ The demo sheet uses the following meaning:
 
 This is important.
 
-The check boxes do **not** mean “currently hidden” or “currently shown” in the abstract.  
-They represent the **selection set** for the next action.
+The check boxes do **not** mean currently hidden or currently shown in the abstract. They represent the **selection set** for the next action.
 
 This mirrors the tri-state contract of the core API:
 
-- selected + SHOW action => apply `K_UI_Show`
-- selected + HIDE action => apply `K_UI_Hide`
+- selected + SHOW action => apply `UI_Show`
+- selected + HIDE action => apply `UI_Hide`
 - not selected => effectively leave unchanged
 
 ## Demo controls
@@ -94,16 +90,16 @@ This mirrors the tri-state contract of the core API:
 ### Main action buttons
 
 #### `SHOW SELECTED UI`
-Applies `K_UI_Show` to the checked items only.
+Applies `UI_Show` to the checked items only.
 
 Unchecked items are left unchanged.
 
 #### `HIDE SELECTED UI`
-Applies `K_UI_Hide` to the checked items only.
+Applies `UI_Hide` to the checked items only.
 
 Unchecked items are left unchanged.
 
-### State / selection helpers
+### State and selection helpers
 
 #### `SYNC CHECKBOXES`
 Reads current UI state and marks currently visible elements as checked.
@@ -141,15 +137,15 @@ Important:
 ### Explicit state buttons
 
 #### `CAPTURE STATE`
-Delegates to `K_CaptureExcelUIState` and stores the current managed UI baseline explicitly.
+Delegates to `UI_CaptureExcelUIState` and stores the current managed UI baseline explicitly.
 
 #### `RESET STATE`
-Delegates to `K_ResetExcelUIToSnapshot` and then resynchronizes the check boxes to the current visible state.
+Delegates to `UI_ResetExcelUIToSnapshot` and then resynchronizes the check boxes to the current visible state.
 
 Important:
 
 - `RESET STATE` only makes sense after a successful explicit capture
-- it is separate from `K_ShowExcelUI`
+- it is separate from `UI_ShowExcelUI`
 
 ## Expected check-box names
 
@@ -185,13 +181,13 @@ Explains:
 ### Restore note
 Explains that:
 
-- `K_ShowExcelUI` shows all managed UI
+- `UI_ShowExcelUI` shows all managed UI
 - it does **not** restore a previously captured user-specific UI state
-- `CAPTURE STATE` / `RESET STATE` exist for explicit snapshot / restore
+- `CAPTURE STATE` and `RESET STATE` exist for explicit snapshot and restore
 
 ## Rebuilding behavior
 
-`Demo_CreateExcelUISheet` performs a destructive rebuild of the `Demo` sheet.
+`Demo_CreateDemoSheet` performs a destructive rebuild of the `DEMO_UI` sheet.
 
 That means it clears or recreates demo-related content such as:
 
@@ -201,17 +197,17 @@ That means it clears or recreates demo-related content such as:
 - Forms controls
 - OLEObjects, when present
 
-Do not store unrelated information on the `Demo` sheet.
+Do not store unrelated information on the `DEMO_UI` sheet.
 
 ## Forms vs ActiveX controls
 
 The builder creates **Forms** check boxes.
 
-The demo read/write helpers can also work with **ActiveX** check boxes when present, but the builder itself creates Forms controls.
+The demo read and write helpers can also work with **ActiveX** check boxes when present, but the builder itself creates Forms controls.
 
 ## Scope notes
 
-The demo intentionally spans multiple UI scopes:
+The demo intentionally spans multiple UI scopes.
 
 ### Application-level scope
 These affect the current Excel application instance:
@@ -235,9 +231,10 @@ This is narrower and more implementation-specific than the object-model surfaces
 
 ## Dependencies
 
-The demo module depends on the core module:
+The demo module depends on:
 
 - `M_EXCEL_UI.bas`
+- selected helpers from the demo-builder layer used by the broader framework
 
 ## Best use cases
 
@@ -256,7 +253,7 @@ The demo workbook is useful for:
 - Windows only
 - window-level synchronization reads from `ActiveWindow`
 - title-bar synchronization is WinAPI-based
-- the demo-sheet builder performs a destructive rebuild of the `Demo` sheet
+- the demo-sheet builder performs a destructive rebuild of the `DEMO_UI` sheet
 - the demo is intended for interactive validation, not for preserving user-specific shell preferences automatically
 
 ## Related wiki pages

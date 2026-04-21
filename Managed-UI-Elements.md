@@ -45,7 +45,7 @@ Notes:
 
 - Ribbon control is not exposed through a simple dedicated Boolean property
 - behavior may vary somewhat depending on host configuration
-- the module uses best-effort readers / writers for Ribbon state
+- the module uses best-effort readers and writers for Ribbon state
 - reduced redraw cannot fully suppress Ribbon refresh effects
 
 ### Status Bar
@@ -80,7 +80,7 @@ Managed elements:
 
 - these are `Window` properties rather than `Application` properties
 - the core module applies them to each open Excel window in `Application.Windows`
-- the demo module’s sync behavior reads window-level state from `ActiveWindow`
+- the demo module's sync behavior reads window-level state from `ActiveWindow`
 
 That last point is important: **apply** and **sync** are not the same operation.
 
@@ -128,7 +128,7 @@ Title-bar control is therefore:
 
 - Windows only
 - more environment-sensitive than the object-model elements
-- best effort rather than perfectly uniform across all Excel / Windows combinations
+- best effort rather than perfectly uniform across all Excel and Windows combinations
 
 ## Scope summary
 
@@ -153,7 +153,7 @@ Title-bar control is therefore:
 If you call:
 
 ```vb
-K_SetExcelUI Gridlines:=K_UI_Hide
+UI_SetExcelUI Gridlines:=UI_Hide
 ```
 
 the module applies that request to each open Excel window.
@@ -161,7 +161,7 @@ the module applies that request to each open Excel window.
 If you call:
 
 ```vb
-K_SetExcelUI StatusBar:=K_UI_Hide
+UI_SetExcelUI StatusBar:=UI_Hide
 ```
 
 the request applies at the application level.
@@ -169,7 +169,7 @@ the request applies at the application level.
 The same scope rules also apply when using:
 
 ```vb
-K_SetExcelUI_WithResult
+UI_SetExcelUI_WithResult
 ```
 
 The structured-result variant changes how diagnostics are returned, but it does not change the scope of the managed UI elements.
@@ -186,7 +186,7 @@ That means restore is best effort when the open-window set or order changes betw
 
 ### Demo synchronization
 
-The demo sheet’s **Sync Checkboxes** feature uses:
+The demo sheet's **Sync Checkboxes** feature uses:
 
 - direct application reads for application-level elements
 - `ActiveWindow` for window-level elements
@@ -239,7 +239,7 @@ Ribbon control sits between the two extremes:
 
 - it is not WinAPI-based
 - but it also is not exposed through a simple dedicated Boolean property
-- the toolkit therefore uses Excel4 macro calls and best-effort read / write helpers
+- the toolkit therefore uses Excel4 macro calls and best-effort read and write helpers
 
 ## Related wiki pages
 

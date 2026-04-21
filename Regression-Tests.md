@@ -19,9 +19,13 @@ The harness is intended for:
 - verifying tri-state behavior
 - validating convenience wrappers
 - validating the structured-result path
-- validating the explicit snapshot / reset path
-- checking the new reduced-redraw behavior indirectly
+- validating the explicit snapshot and reset path
+- checking reduced-redraw behavior indirectly
 - testing title-bar round-trips independently
+
+The test layer also depends on the shared helper module:
+
+- `M_TEST_HELPERS.bas`
 
 ## Quick start
 
@@ -29,6 +33,7 @@ Import:
 
 - `M_EXCEL_UI.bas`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
+- `M_TEST_HELPERS.bas`
 
 Then run:
 
@@ -64,13 +69,14 @@ Use this when you want faster, less intrusive validation of:
 - selective hide
 - selective show
 - no-op / leave-unchanged
-- convenience wrappers
 - structured-result clean success path
 - structured-result no-op / leave-unchanged success path
 - structured-result clean success path without `FailureList` capture
 - explicit snapshot lifecycle
 - reset without snapshot
 - `ScreenUpdating` preservation around quiet-update behavior
+
+Note that the dedicated title-bar round-trip case is skipped here.
 
 ### `Test_EXCEL_UI_RunTitleBarOnly`
 Runs only the dedicated title-bar round-trip case.
@@ -97,11 +103,11 @@ Checks that omitted arguments do not accidentally mutate UI state.
 ### Convenience wrappers
 Checks:
 
-- `K_HideExcelUI`
-- `K_ShowExcelUI`
+- `UI_HideExcelUI`
+- `UI_ShowExcelUI`
 
 ### Structured-result clean success path
-Checks that `K_SetExcelUI_WithResult`:
+Checks that `UI_SetExcelUI_WithResult`:
 
 - returns `True`
 - reports zero failures
@@ -109,7 +115,7 @@ Checks that `K_SetExcelUI_WithResult`:
 - applies the requested state correctly
 
 ### Structured-result no-op / leave-unchanged path
-Checks that `K_SetExcelUI_WithResult`:
+Checks that `UI_SetExcelUI_WithResult`:
 
 - respects omitted-argument semantics
 - leaves managed UI unchanged when called with no arguments
@@ -124,10 +130,10 @@ Checks that callers can rely on:
 without needing to supply `FailureList`.
 
 ### Title-bar round-trip
-Checks that title bar can be hidden and then shown again through the public API.
+Checks that the title bar can be hidden and then shown again through the public API.
 
 ### Explicit snapshot lifecycle
-Checks the explicit capture/reset flow:
+Checks the explicit capture and reset flow:
 
 - clear snapshot
 - confirm no snapshot exists
@@ -215,9 +221,9 @@ That is why the harness includes dedicated helper readers and writers for those 
 
 Good times to run it:
 
-- after changing `K_SetExcelUI`
-- after changing `K_SetExcelUI_WithResult`
-- after changing the explicit snapshot / reset API
+- after changing `UI_SetExcelUI`
+- after changing `UI_SetExcelUI_WithResult`
+- after changing the explicit snapshot and reset API
 - after changing any WinAPI title-bar helper
 - after changing demo sync logic that depends on current state reads
 - before publishing or tagging a repository update

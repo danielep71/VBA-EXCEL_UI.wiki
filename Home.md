@@ -2,13 +2,14 @@
 
 Welcome to the wiki for **EXCEL_UI**, a VBA toolkit for controlling the Excel UI shell on Windows.
 
-This project provides:
+This repository provides:
 
 - a **core module** for applying Excel UI visibility changes through a safe tri-state API
 - a **structured-result path** for callers that want diagnostics as data rather than only Immediate Window logging
 - an **explicit snapshot / reset path** for capturing and restoring a managed UI baseline
 - a **demo module** for building and driving a worksheet-based showcase
 - a **regression test module** for validating the public behavior of the toolkit
+- a **shared test helper module** for reusable assertions, logging, and small test utilities
 
 ## What the repository does
 
@@ -24,7 +25,7 @@ The toolkit is intended for workbook-driven solutions that need a more controlle
 - client-facing presentation environments
 - solutions that need to reduce visible Excel chrome
 - workflows that need a temporary constrained shell and later reset to a captured baseline
-- regression validation after refactoring UI / WinAPI code
+- regression validation after refactoring UI or WinAPI code
 
 ## Repository structure
 
@@ -36,6 +37,7 @@ Typical repository layout:
 /demo/M_EXCEL_UI_DEMO.bas
 /demo/EXCEL_UI_DEMO.xlsm
 /test/M_EXCEL_UI_REGRESSION_TESTS.bas
+/test/M_TEST_HELPERS.bas
 ```
 
 ## Component map
@@ -45,32 +47,32 @@ Core Excel UI control module.
 
 Public surface:
 
-- `K_UIVisibility`
-- `K_SetExcelUI`
-- `K_SetExcelUI_WithResult`
-- `K_HideExcelUI`
-- `K_ShowExcelUI`
-- `K_CaptureExcelUIState`
-- `K_ResetExcelUIToSnapshot`
-- `K_HasExcelUIStateSnapshot`
-- `K_ClearExcelUIStateSnapshot`
+- `UIVisibility`
+- `UI_SetExcelUI`
+- `UI_SetExcelUI_WithResult`
+- `UI_HideExcelUI`
+- `UI_ShowExcelUI`
+- `UI_CaptureExcelUIState`
+- `UI_ResetExcelUIToSnapshot`
+- `UI_HasExcelUIStateSnapshot`
+- `UI_ClearExcelUIStateSnapshot`
 
 ### `M_EXCEL_UI_DEMO.bas`
 Worksheet-based demo and demo-sheet builder.
 
 Main public procedures:
 
-- `Demo_ShowSelectedExcelUI`
-- `Demo_HideSelectedExcelUI`
-- `Demo_SyncCheckBoxesToCurrentUI`
+- `Demo_CreateDemoSheet`
+- `Demo_ShowSelectedUI`
+- `Demo_HideSelectedUI`
+- `Demo_SyncCheckBoxesToUI`
 - `Demo_SelectAllUI`
 - `Demo_ClearAllUI`
 - `Demo_PresetKiosk`
 - `Demo_PresetAnalyst`
 - `Demo_PresetMinimal`
-- `Demo_CaptureCurrentExcelUIState`
-- `Demo_ResetExcelUIToCapturedState`
-- `Demo_CreateExcelUISheet`
+- `Demo_CaptureUIState`
+- `Demo_ResetUIToCapturedState`
 
 ### `M_EXCEL_UI_REGRESSION_TESTS.bas`
 Regression-test harness.
@@ -80,6 +82,17 @@ Public runners:
 - `Test_EXCEL_UI_RunAll`
 - `Test_EXCEL_UI_RunCore`
 - `Test_EXCEL_UI_RunTitleBarOnly`
+
+### `M_TEST_HELPERS.bas`
+Shared test support module.
+
+This module provides reusable helpers for:
+
+- assertion support
+- runtime error formatting
+- logging
+- wait and timer plumbing
+- generic test utilities used by regression modules
 
 ## Managed UI elements
 
@@ -110,10 +123,10 @@ This is controlled through WinAPI rather than through the Excel object model:
 The core module uses a tri-state enum instead of Boolean optional arguments:
 
 ```vb
-Public Enum K_UIVisibility
-    K_UI_LeaveUnchanged = -1
-    K_UI_Hide = 0
-    K_UI_Show = 1
+Public Enum UIVisibility
+    UI_LeaveUnchanged = -1
+    UI_Hide = 0
+    UI_Show = 1
 End Enum
 ```
 
@@ -121,16 +134,16 @@ This avoids the ambiguity of omitted Boolean arguments and makes the caller's in
 
 ### Best-effort processing
 
-`K_SetExcelUI` and `K_SetExcelUI_WithResult` are designed so that one failed UI element does not prevent the rest of the requested changes from being attempted.
+`UI_SetExcelUI` and `UI_SetExcelUI_WithResult` are designed so that one failed UI element does not prevent the rest of the requested changes from being attempted.
 
 ### Fire-and-forget vs structured diagnostics
 
 The toolkit provides two complementary entry points:
 
-- `K_SetExcelUI`  
-  Best-effort, fail-soft application with diagnostics written to the Immediate Window.
+- `UI_SetExcelUI`  
+  Best-effort, fail-soft application with diagnostics written to the Immediate Window
 
-- `K_SetExcelUI_WithResult`  
+- `UI_SetExcelUI_WithResult`  
   Best-effort, fail-soft application that returns:
   - a Boolean success flag
   - `FailureCount`
@@ -138,12 +151,12 @@ The toolkit provides two complementary entry points:
 
 ### Explicit snapshot / reset
 
-The toolkit also provides an explicit state lifecycle that is separate from `K_ShowExcelUI`:
+The toolkit also provides an explicit state lifecycle that is separate from `UI_ShowExcelUI`:
 
-- `K_CaptureExcelUIState`
-- `K_ResetExcelUIToSnapshot`
-- `K_HasExcelUIStateSnapshot`
-- `K_ClearExcelUIStateSnapshot`
+- `UI_CaptureExcelUIState`
+- `UI_ResetExcelUIToSnapshot`
+- `UI_HasExcelUIStateSnapshot`
+- `UI_ClearExcelUIStateSnapshot`
 
 This is intended for workflows where callers want to:
 
@@ -170,15 +183,15 @@ Import:
 Example:
 
 ```vb
-K_SetExcelUI _
-    Ribbon:=K_UI_Hide, _
-    StatusBar:=K_UI_Show, _
-    ScrollBars:=K_UI_Hide, _
-    FormulaBar:=K_UI_LeaveUnchanged, _
-    Headings:=K_UI_Hide, _
-    WorkbookTabs:=K_UI_Hide, _
-    Gridlines:=K_UI_Hide, _
-    TitleBar:=K_UI_Hide
+UI_SetExcelUI _
+    Ribbon:=UI_Hide, _
+    StatusBar:=UI_Show, _
+    ScrollBars:=UI_Hide, _
+    FormulaBar:=UI_LeaveUnchanged, _
+    Headings:=UI_Hide, _
+    WorkbookTabs:=UI_Hide, _
+    Gridlines:=UI_Hide, _
+    TitleBar:=UI_Hide
 ```
 
 Structured-result variant:
@@ -189,15 +202,15 @@ Dim FailureCount As Long
 Dim FailureList As Variant
 Dim i As Long
 
-OK = K_SetExcelUI_WithResult( _
-        Ribbon:=K_UI_Hide, _
-        StatusBar:=K_UI_Show, _
-        ScrollBars:=K_UI_Hide, _
-        FormulaBar:=K_UI_LeaveUnchanged, _
-        Headings:=K_UI_Hide, _
-        WorkbookTabs:=K_UI_Hide, _
-        Gridlines:=K_UI_Hide, _
-        TitleBar:=K_UI_Hide, _
+OK = UI_SetExcelUI_WithResult( _
+        Ribbon:=UI_Hide, _
+        StatusBar:=UI_Show, _
+        ScrollBars:=UI_Hide, _
+        FormulaBar:=UI_LeaveUnchanged, _
+        Headings:=UI_Hide, _
+        WorkbookTabs:=UI_Hide, _
+        Gridlines:=UI_Hide, _
+        TitleBar:=UI_Hide, _
         FailureCount:=FailureCount, _
         FailureList:=FailureList)
 
@@ -211,9 +224,9 @@ End If
 Snapshot / reset flow:
 
 ```vb
-K_CaptureExcelUIState
-K_HideExcelUI
-K_ResetExcelUIToSnapshot
+UI_CaptureExcelUIState
+UI_HideExcelUI
+UI_ResetExcelUIToSnapshot
 ```
 
 ### Demo workbook
@@ -225,7 +238,7 @@ Import:
 Then run:
 
 ```vb
-Demo_CreateExcelUISheet
+Demo_CreateDemoSheet
 ```
 
 The demo sheet includes:
@@ -242,6 +255,7 @@ Import:
 
 - `M_EXCEL_UI.bas`
 - `M_EXCEL_UI_REGRESSION_TESTS.bas`
+- `M_TEST_HELPERS.bas`
 
 Run:
 
@@ -259,15 +273,15 @@ Test_EXCEL_UI_RunAll
 ## Known limitations
 
 - Windows only
-- `K_ShowExcelUI` means **show all managed UI**, not **restore previous custom state**
+- `UI_ShowExcelUI` means **show all managed UI**, not **restore previous custom state**
 - Title-bar control is WinAPI-based, not object-model-based
 - Title-bar behavior is best effort and may remain somewhat sensitive to:
   - Excel version
   - window state
   - Windows desktop composition behavior
-- explicit snapshot/reset is best effort, especially for per-window restore when the open-window set or order changes
-- the demo module’s window-level synchronization reads from `ActiveWindow`
-- the demo-sheet builder performs a destructive rebuild of the `Demo` sheet
+- explicit snapshot / reset is best effort, especially for per-window restore when the open-window set or order changes
+- the demo module's window-level synchronization reads from `ActiveWindow`
+- the demo-sheet builder performs a destructive rebuild of the `DEMO_UI` sheet
 - reduced redraw does not fully eliminate Ribbon or non-client frame refresh flicker
 
 ## Suggested reading order
@@ -286,5 +300,5 @@ Use the wiki in this order:
 
 - Ribbon control relies on `Application.ExecuteExcel4Macro`
 - Title-bar control targets the Excel window represented by `Application.Hwnd`
-- the structured-result path no longer requires a class module
+- the structured-result path does not require a class module
 - the toolkit is designed for practical workbook UI control, demos, and regression validation rather than for persistent per-user shell personalization

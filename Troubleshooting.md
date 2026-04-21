@@ -5,7 +5,7 @@ This page covers common issues when using `EXCEL_UI`, the demo workbook, or the 
 ## Ribbon does not react
 
 ### Symptoms
-- `Ribbon:=K_UI_Hide` appears to do nothing
+- `Ribbon:=UI_Hide` appears to do nothing
 - demo button changes other elements but not Ribbon
 - regression tests fail on Ribbon assertions
 
@@ -17,7 +17,7 @@ This page covers common issues when using `EXCEL_UI`, the demo workbook, or the 
 ### What to check
 - confirm that the call reaches the Ribbon branch
 - verify that other application-level elements respond
-- allow a short `DoEvents` / settle period before judging the visible result
+- allow a short `DoEvents` or settle period before judging the visible result
 - run the core regression pack and check Immediate Window output
 
 ## Title bar does not disappear perfectly
@@ -25,12 +25,12 @@ This page covers common issues when using `EXCEL_UI`, the demo workbook, or the 
 ### Symptoms
 - a thin strip remains at the top
 - the title bar seems mostly hidden but not fully clean
-- hide/show round-trip looks slightly inconsistent
+- hide and show round-trip looks slightly inconsistent
 
 ### Likely causes
 - title-bar control is WinAPI-based and best effort
 - residual non-client frame rendering
-- Excel version / window state / desktop composition differences
+- Excel version, window state, or desktop composition differences
 
 ### What to check
 - test in restored and maximized states
@@ -56,17 +56,17 @@ This is the most environment-sensitive part of the toolkit. Some imperfection ca
 - rebuild the sheet with:
 
 ```vb
-Demo_CreateExcelUISheet
+Demo_CreateDemoSheet
 ```
 
-- confirm the worksheet is named `Demo`
-- confirm the expected checkbox names exist
+- confirm the worksheet is named `DEMO_UI`
+- confirm the expected check-box names exist
 - check the Immediate Window for control-resolution failures
 
 ## Sync Checkboxes gives unexpected results
 
 ### Symptoms
-- checkboxes do not reflect what you expected
+- check boxes do not reflect what you expected
 - window-level items look wrong
 
 ### Why this happens
@@ -81,13 +81,13 @@ So sync is a useful convenience, but not a full multi-window state matrix.
 ## Demo builder removed my content
 
 ### Symptoms
-- cells, shapes, or controls on the `Demo` sheet disappeared
+- cells, shapes, or controls on the `DEMO_UI` sheet disappeared
 
 ### Cause
-`Demo_CreateExcelUISheet` performs a destructive rebuild of the `Demo` sheet.
+`Demo_CreateDemoSheet` performs a destructive rebuild of the `DEMO_UI` sheet.
 
 ### Recommendation
-Do not store unrelated information on the `Demo` sheet.
+Do not store unrelated information on the `DEMO_UI` sheet.
 
 ## Regression tests fail after partial UI changes
 
@@ -102,7 +102,7 @@ The harness attempts best-effort restoration, but restoration is not a hard guar
 - run:
 
 ```vb
-K_ShowExcelUI
+UI_ShowExcelUI
 ```
 
 to restore a visible baseline for all managed elements
@@ -134,7 +134,7 @@ That means:
 ### Recommendation
 Use the log lines as diagnostic hints rather than assuming total failure.
 
-## `K_SetExcelUI_WithResult` reports failures
+## `UI_SetExcelUI_WithResult` reports failures
 
 ### Symptoms
 - the Boolean result is `False`
@@ -142,7 +142,7 @@ Use the log lines as diagnostic hints rather than assuming total failure.
 - `FailureList(1)` contains an element-level diagnostic entry
 
 ### Meaning
-The structured-result path mirrors the same best-effort behavior as `K_SetExcelUI`, but returns diagnostics as data rather than relying only on Immediate Window logging.
+The structured-result path mirrors the same best-effort behavior as `UI_SetExcelUI`, but returns diagnostics as data rather than relying only on Immediate Window logging.
 
 A `False` result does **not** automatically mean that every requested UI change failed.
 
@@ -162,7 +162,7 @@ It means that one or more requested elements recorded a failure.
 - reset looks correct in one window but not another
 
 ### Likely cause
-The explicit snapshot / reset path is best effort for per-window restore. It captures and restores window-level state by index across `Application.Windows`.
+The explicit snapshot and reset path is best effort for per-window restore. It captures and restores window-level state by index across `Application.Windows`.
 
 If the open-window set or order changed between capture and reset, restore can only be approximate.
 
@@ -184,10 +184,10 @@ No explicit snapshot has been captured yet, or it has already been cleared.
 Use:
 
 ```vb
-K_CaptureExcelUIState
+UI_CaptureExcelUIState
 ```
 
-or the demo’s **CAPTURE STATE** button first.
+or the demo's **CAPTURE STATE** button first.
 
 ## Flicker still occurs
 

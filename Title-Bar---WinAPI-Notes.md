@@ -27,7 +27,7 @@ At a high level, the title-bar helper:
 2. snapshots the original style when needed
 3. changes specific frame-related style bits
 4. writes the updated style back
-5. asks Windows to recalculate / repaint the non-client frame
+5. asks Windows to recalculate and repaint the non-client frame
 
 Typical style bits involved include:
 
@@ -39,7 +39,7 @@ Typical style bits involved include:
 
 The current implementation removes the sizing frame as part of the hide path and restores the original captured style on the show path.
 
-## What “represented by `Application.Hwnd`” means
+## What represented by `Application.Hwnd` means
 
 This phrase matters.
 
@@ -57,7 +57,7 @@ That is why title-bar behavior is narrower, more OS-sensitive, and less purely o
 
 The title-bar helper captures the original main-window style against the current `Application.Hwnd`.
 
-That matters because the show path is designed to restore the original captured style exactly rather than just reconstructing a generic “visible frame” combination each time.
+That matters because the show path is designed to restore the original captured style exactly rather than just reconstructing a generic visible-frame combination each time.
 
 Practical implications:
 
@@ -65,7 +65,7 @@ Practical implications:
 - the show path prefers exact restoration of the original style for the current handle
 - the cache follows `Application.Hwnd` if the effective Excel main window is recreated
 
-This reduces the risk of drifting away from the Excel window’s prior style composition across repeated hide / show cycles.
+This reduces the risk of drifting away from the Excel window's prior style composition across repeated hide and show cycles.
 
 ## Why results can be imperfect
 
@@ -75,7 +75,7 @@ Even when the API calls succeed, the visible result can still vary depending on:
 
 - Excel version
 - restored vs maximized window state
-- Windows theme / desktop composition
+- Windows theme and desktop composition
 - DWM-managed non-client rendering behavior
 
 Possible outcomes include:
@@ -121,7 +121,7 @@ Use:
 Test_EXCEL_UI_RunTitleBarOnly
 ```
 
-This is the best focused runner when iterating on title-bar / WinAPI behavior.
+This is the best focused runner when iterating on title-bar or WinAPI behavior.
 
 ### Expect some environment sensitivity
 A correct API sequence does not guarantee pixel-identical visual results across every Excel and Windows combination.
@@ -130,11 +130,11 @@ A correct API sequence does not guarantee pixel-identical visual results across 
 
 In the current implementation, the title-bar path is mainly supported by helpers such as:
 
-- `K_TrySetTitleBarVisible`
-- `K_TryGetTitleBarVisible`
-- `K_TryGetWindowStyle`
-- `K_TrySetWindowStyle`
-- `K_TryRefreshWindowFrame`
+- `UI_TrySetTitleBarVisible`
+- `UI_TryGetTitleBarVisible`
+- `UI_TryGetWindowStyle`
+- `UI_TrySetWindowStyle`
+- `UI_TryRefreshWindowFrame`
 
 These helpers are internal implementation details rather than part of the public API, but they explain the structure of the WinAPI path.
 
