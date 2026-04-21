@@ -9,7 +9,6 @@ This repository provides:
 - an **explicit snapshot / reset path** for capturing and restoring a managed UI baseline
 - a **demo module** for building and driving a worksheet-based showcase
 - a **regression test module** for validating the public behavior of the toolkit
-- a **shared test helper module** for reusable assertions, logging, and small test utilities
 
 ## What the repository does
 
