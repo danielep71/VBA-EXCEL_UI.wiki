@@ -34,9 +34,9 @@ Typical repository layout:
 /README.md
 /src/M_EXCEL_UI.bas
 /demo/M_EXCEL_UI_DEMO.bas
+/demo/M_DEMO_BUILDER.bas
 /demo/EXCEL_UI_DEMO.xlsm
 /test/M_EXCEL_UI_REGRESSION_TESTS.bas
-/test/M_TEST_HELPERS.bas
 ```
 
 ## Component map
