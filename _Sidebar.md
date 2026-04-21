@@ -8,6 +8,7 @@
 - [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)
 - [Troubleshooting](Troubleshooting)
 - [Examples](Examples)
+- [FAQ](FAQ)
 
 ---
 
