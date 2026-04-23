@@ -1,4 +1,4 @@
-### EXCEL_UI Wiki
+### VBA-EXCEL_UI Wiki
 
 - [Home](Home)
 - [Core API](Core-API)
@@ -6,31 +6,27 @@
 - [Demo Workbook](Demo-Workbook)
 - [Regression Tests](Regression-Tests)
 - [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)
-- [Troubleshooting](Troubleshooting)
 - [Examples](Examples)
+- [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)
 
 ---
 
-### Core workflows
+### Core workflow
 
-- **Selective control**
-  - `UI_SetExcelUI`
-  - `UI_SetExcelUI_WithResult`
+- `UI_SetExcelUI`
+- `UI_SetExcelUI_WithResult`
+- `UI_HideExcelUI`
+- `UI_ShowExcelUI`
 
-- **Full managed shell**
-  - `UI_HideExcelUI`
-  - `UI_ShowExcelUI`
+### Snapshot workflow
 
-- **Explicit state lifecycle**
-  - `UI_CaptureExcelUIState`
-  - `UI_ResetExcelUIToSnapshot`
-  - `UI_HasExcelUIStateSnapshot`
-  - `UI_ClearExcelUIStateSnapshot`
+- `UI_CaptureExcelUIState`
+- `UI_ResetExcelUIToSnapshot`
+- `UI_HasExcelUIStateSnapshot`
+- `UI_ClearExcelUIStateSnapshot`
 
----
-
-### Demo workbook
+### Demo workflow
 
 - `Demo_CreateDemoSheet`
 - `Demo_ShowSelectedUI`
@@ -39,9 +35,7 @@
 - `Demo_CaptureUIState`
 - `Demo_ResetUIToCapturedState`
 
----
-
-### Validation
+### Test runners
 
 - `Test_EXCEL_UI_RunCore`
 - `Test_EXCEL_UI_RunTitleBarOnly`

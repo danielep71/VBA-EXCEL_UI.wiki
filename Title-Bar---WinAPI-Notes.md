@@ -1,6 +1,6 @@
 # Title Bar / WinAPI Notes
 
-This page explains the WinAPI-specific aspects of title-bar control in `EXCEL_UI`.
+This page explains the WinAPI-specific aspects of title-bar control in `VBA-EXCEL_UI`.
 
 ## Why title-bar control is special
 
@@ -15,7 +15,7 @@ Most of the toolkit uses the Excel object model:
 
 Title-bar visibility is different because Excel does not expose a direct object-model switch for it.
 
-So the module uses WinAPI to update the style of the Excel window represented by:
+So the module uses WinAPI against:
 
 - `Application.Hwnd`
 
@@ -39,108 +39,44 @@ Typical style bits involved include:
 
 The current implementation removes the sizing frame as part of the hide path and restores the original captured style on the show path.
 
-## What represented by `Application.Hwnd` means
+## Why best effort matters here
 
-This phrase matters.
+Title-bar behavior is more environment-sensitive than the object-model-based surfaces.
 
-The title-bar logic does **not** operate through workbook windows in the same way that `DisplayHeadings` or `DisplayGridlines` do.
-
-Instead, it targets the specific Excel window handle returned by:
-
-```vb
-Application.Hwnd
-```
-
-That is why title-bar behavior is narrower, more OS-sensitive, and less purely object-model-driven than the rest of the toolkit.
-
-## Original-style snapshot and restore
-
-The title-bar helper captures the original main-window style against the current `Application.Hwnd`.
-
-That matters because the show path is designed to restore the original captured style exactly rather than just reconstructing a generic visible-frame combination each time.
-
-Practical implications:
-
-- the hide path removes the relevant frame-related style bits
-- the show path prefers exact restoration of the original style for the current handle
-- the cache follows `Application.Hwnd` if the effective Excel main window is recreated
-
-This reduces the risk of drifting away from the Excel window's prior style composition across repeated hide and show cycles.
-
-## Why results can be imperfect
-
-Title-bar hiding is best effort.
-
-Even when the API calls succeed, the visible result can still vary depending on:
+It can vary with:
 
 - Excel version
-- restored vs maximized window state
-- Windows theme and desktop composition
-- DWM-managed non-client rendering behavior
+- window state
+- desktop composition behavior
+- host rendering quirks
+- timing of non-client repaint
 
-Possible outcomes include:
-
-- nearly perfect title-bar suppression
-- a thin residual frame strip
-- slightly different appearance when restored again
-
-This is a limitation of the environment, not just of the VBA wrapper.
-
-## Why the module uses `SetWindowPos`
-
-Updating frame-related style bits alone is not always enough to make the change visible immediately.
-
-That is why the helper uses the canonical refresh pattern:
-
-- no move
-- no size
-- no z-order change
-- frame changed
-
-This tells Windows to recalculate and repaint the non-client frame.
+That is why the repository consistently documents Title Bar control as **best effort**.
 
 ## Reading title-bar state
 
-The module, demo, and regression harness use WinAPI style reads to infer title-bar visibility from the relevant style bits.
+The project also includes best-effort WinAPI readers for title-bar visibility so that:
 
-That is a practical solution, but it is still part of the same best-effort model.
-
-The regression harness specifically checks the caption-style bit through WinAPI state reads against the window represented by `Application.Hwnd`.
+- the demo can synchronize check boxes
+- the regression harness can assert current state
+- snapshot / restore can capture and restore title-bar state when readable
 
 ## Practical guidance
 
-### Treat title-bar behavior differently from other UI elements
-The application-level and window-level elements are generally simpler and more stable.
+When validating Title Bar behavior:
 
-The title bar is the most environment-sensitive managed surface.
+- test in restored and maximized states
+- use the demo to observe visible behavior
+- run `Test_EXCEL_UI_RunTitleBarOnly`
+- treat tiny visual differences as environment-specific until proven otherwise
 
-### Test title-bar changes separately
-Use:
+## What not to assume
 
-```vb
-Test_EXCEL_UI_RunTitleBarOnly
-```
+Do not assume that Title Bar control behaves exactly like:
 
-This is the best focused runner when iterating on title-bar or WinAPI behavior.
+- Status Bar
+- Scroll Bars
+- Gridlines
+- other pure object-model surfaces
 
-### Expect some environment sensitivity
-A correct API sequence does not guarantee pixel-identical visual results across every Excel and Windows combination.
-
-## What the title-bar helpers are responsible for
-
-In the current implementation, the title-bar path is mainly supported by helpers such as:
-
-- `UI_TrySetTitleBarVisible`
-- `UI_TryGetTitleBarVisible`
-- `UI_TryGetWindowStyle`
-- `UI_TrySetWindowStyle`
-- `UI_TryRefreshWindowFrame`
-
-These helpers are internal implementation details rather than part of the public API, but they explain the structure of the WinAPI path.
-
-## Related wiki pages
-
-- `Core API`
-- `Managed UI Elements`
-- `Regression Tests`
-- `Troubleshooting`
+It is the most OS-sensitive part of the repository.
