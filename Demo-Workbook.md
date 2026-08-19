@@ -1,8 +1,8 @@
 # 🖼️ Demo Workbook
 
-[![Modules](https://img.shields.io/badge/import-6_modules-c2185b?style=flat-square)](#-quick-start)
-[![Sheet](https://img.shields.io/badge/sheet-DEMO__UI-217346?style=flat-square)](#%EF%B8%8F-destructive-rebuild)
-[![Distribution](https://img.shields.io/badge/workbook-release_asset-6f42c1?style=flat-square)](#-where-the-workbook-lives)
+[![Modules](https://img.shields.io/badge/Import-6_modules-c2185b?style=flat-square)](#-quick-start)
+[![Sheet](https://img.shields.io/badge/Sheet-DEMO__UI-217346?style=flat-square)](#%EF%B8%8F-destructive-rebuild)
+[![Distribution](https://img.shields.io/badge/Workbook-Release_asset-6f42c1?style=flat-square)](#-where-the-workbook-lives)
 
 A clickable worksheet showcase for the core API, built by `M_EXCEL_UI_DEMO.bas` with helpers from `M_DEMO_BUILDER.bas`.
 
@@ -13,7 +13,7 @@ A clickable worksheet showcase for the core API, built by `M_EXCEL_UI_DEMO.bas` 
 > [!IMPORTANT]
 > The macro-enabled demo workbook is **not** version-controlled. Only the demo *source modules* are in the repository. Tested workbooks are published as **GitHub Release assets**.
 
-To use the demo you either download the release asset, or build it yourself from the source modules.
+To use the demo, you either download the release asset or build it yourself from the source modules.
 
 ---
 
