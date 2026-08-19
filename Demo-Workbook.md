@@ -1,108 +1,103 @@
-# Demo Workbook
+# 🖼️ Demo Workbook
 
-This page explains the worksheet-based demo provided by `M_EXCEL_UI_DEMO.bas`.
+[![Modules](https://img.shields.io/badge/import-6_modules-c2185b?style=flat-square)](#-quick-start)
+[![Sheet](https://img.shields.io/badge/sheet-DEMO__UI-217346?style=flat-square)](#%EF%B8%8F-destructive-rebuild)
+[![Distribution](https://img.shields.io/badge/workbook-release_asset-6f42c1?style=flat-square)](#-where-the-workbook-lives)
 
-## Overview
+A clickable worksheet showcase for the core API, built by `M_EXCEL_UI_DEMO.bas` with helpers from `M_DEMO_BUILDER.bas`.
 
-The demo module turns the core API into a clickable workbook showcase.
+---
 
-It provides:
+## 📦 Where the workbook lives
 
-- a builder that creates or rebuilds the demo sheet
-- check-box-driven selective show and hide control
-- sync-from-current-state support
-- selection helpers
-- preset selection profiles
-- explicit snapshot workflow buttons
-- worksheet notes explaining scope and restore semantics
+> [!IMPORTANT]
+> The macro-enabled demo workbook is **not** version-controlled. Only the demo *source modules* are in the repository. Tested workbooks are published as **GitHub Release assets**.
 
-The generated worksheet name is:
+To use the demo you either download the release asset, or build it yourself from the source modules.
 
-- `DEMO_UI`
+---
 
-## Main public procedures
+## 🚀 Quick start
 
-- `Demo_CreateDemoSheet`
-- `Demo_ShowSelectedUI`
-- `Demo_HideSelectedUI`
-- `Demo_SyncCheckBoxesToUI`
-- `Demo_SelectAllUI`
-- `Demo_ClearAllUI`
-- `Demo_PresetKiosk`
-- `Demo_PresetAnalyst`
-- `Demo_PresetMinimal`
-- `Demo_CaptureUIState`
-- `Demo_ResetUIToCapturedState`
+Import **all six** modules into one project:
 
-## Expected check box names
+```text
+src/M_EXCEL_UI_RUNTIME.bas
+src/M_EXCEL_UI_TITLEBAR.bas
+src/M_EXCEL_UI_SNAPSHOT.bas
+src/M_EXCEL_UI.bas
+demo/M_EXCEL_UI_DEMO.bas
+demo/M_DEMO_BUILDER.bas
+```
 
-Application-level:
-
-- `chkRibbon`
-- `chkStatusBar`
-- `chkScrollBars`
-- `chkFormulaBar`
-
-Window-level:
-
-- `chkHeadings`
-- `chkWorkbookTabs`
-- `chkGridlines`
-- `chkTitleBar`
-
-## Quick start
-
-Import:
-
-- `M_EXCEL_UI.bas`
-- `M_EXCEL_UI_DEMO.bas`
-- `M_DEMO_BUILDER.bas`
-
-Then run:
+Compile, then run:
 
 ```vb
 Demo_CreateDemoSheet
 ```
 
-After the builder runs, use the generated sheet to:
+> [!NOTE]
+> The four `src/` modules are required. The demo calls the public API and will not compile without them — see [Installation](Installation).
 
-- select target UI elements with check boxes
-- apply **SHOW SELECTED UI**
-- apply **HIDE SELECTED UI**
-- synchronize the check boxes from the current UI state
-- apply preset selections
-- capture the current managed UI state
-- reset the UI back to the captured state
+---
 
-## Demo semantics
+## 🎛️ Public demo procedures
 
-Check box meaning:
+| Procedure | Action |
+|---|---|
+| `Demo_CreateDemoSheet` | Build or rebuild the `DEMO_UI` sheet |
+| `Demo_ShowSelectedUI` | Show the checked elements |
+| `Demo_HideSelectedUI` | Hide the checked elements |
+| `Demo_SyncCheckBoxesToUI` | Read current UI state back into the check boxes |
+| `Demo_SelectAllUI` | Check everything |
+| `Demo_ClearAllUI` | Uncheck everything |
+| `Demo_PresetKiosk` | Kiosk selection profile |
+| `Demo_PresetAnalyst` | Analyst selection profile |
+| `Demo_PresetMinimal` | Minimal selection profile |
+| `Demo_CaptureUIState` | Capture the managed baseline |
+| `Demo_ResetUIToCapturedState` | Restore the captured baseline |
 
-- checked = selected for the next **SHOW** or **HIDE**
-- unchecked = leave unchanged
+---
 
-That means the check boxes do **not** mean “currently hidden” or “currently shown” by default.
+## ☑️ Check box names
 
-The sync action is the feature that reads the current UI state and pushes it back into the check boxes.
+| Application-level | Window-level |
+|---|---|
+| `chkRibbon` | `chkHeadings` |
+| `chkStatusBar` | `chkWorkbookTabs` |
+| `chkScrollBars` | `chkGridlines` |
+| `chkFormulaBar` | `chkTitleBar` |
 
-## Internal builder dependencies
+Both Forms and ActiveX check boxes are supported when reading and writing.
 
-The demo builder depends heavily on helper routines in `M_DEMO_BUILDER.bas`.
+---
 
-The current demo module uses helper families such as:
+## 🧠 Demo semantics
 
-- `DEMO_FastMode_Begin`
-- `DEMO_FastMode_End`
-- `DEMO_Sheet_BuildTemplate`
-- `DEMO_Prepare_LabeledInputSection`
-- `DEMO_Write_NamedInputRow`
-- `DEMO_Write_BandHeader`
-- `DEMO_Btn_AddGrid`
-- `DEMO_Btn_Add`
-- `DEMO_CB_AddForms`
+> [!TIP]
+> A checked box means **"include this element in the next action"** — not "this element is currently visible".
 
-## Important behavior reminders
+| State | Meaning |
+|---|---|
+| ☑️ Checked | Selected for the next **SHOW** or **HIDE** |
+| ☐ Unchecked | Leave unchanged |
 
-- the builder performs a destructive rebuild of the `DEMO_UI` sheet
-- window-level sync reads from `ActiveWindow`
-- the demo is for interactive validation and presentation, not for production orchestration logic
+**SYNC CHECKBOXES** is the action that reads the live UI and marks currently visible elements as checked — useful for seeing where you are before deciding what to change.
+
+---
+
+## ⚠️ Destructive rebuild
+
+`Demo_CreateDemoSheet` performs a **destructive rebuild** of the `DEMO_UI` worksheet. Do not store unrelated data there.
+
+---
+
+## 🔍 Scope note
+
+The demo's window-level sync reads from `ActiveWindow`. The underlying API can target all windows, the active window, or the active workbook's windows — see [Target Scopes](Target-Scopes).
+
+---
+
+## 🎯 Intended use
+
+The demo exists for interactive validation, presentation and exploration. **Production orchestration should call the core API directly**, not route through demo procedures.

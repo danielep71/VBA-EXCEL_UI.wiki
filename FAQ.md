@@ -1,80 +1,83 @@
-# VBA-EXCEL_UI FAQ
+# ❓ FAQ
 
-## What is VBA-EXCEL_UI in one sentence
+---
 
-It is a VBA toolkit that centralizes control of the Excel UI shell so a workbook can behave more like a guided application.
+## What is this, in one sentence?
 
-## What problem does it solve
+A VBA component that centralizes control of the Excel shell so a workbook can behave like a guided application rather than a spreadsheet.
 
-Without a central UI layer, VBA projects often scatter `Application.Display...`, `Window.Display...`, and WinAPI calls across many procedures.
+## What problem does it solve?
 
-`VBA-EXCEL_UI` gives you one consistent API for UI policy.
+Without a central layer, `Application.Display…`, `Window.Display…` and WinAPI calls get scattered across many procedures with no single owner, no consistent failure behaviour, and no reliable way back to the original interface. This gives you one documented, fail-soft API instead.
 
-## Which UI elements can it control
+## Which elements can it control?
 
-- Ribbon
-- Status Bar
-- Scroll Bars
-- Formula Bar
-- Headings
-- Workbook Tabs
-- Gridlines
-- Title Bar
+Ribbon, Status Bar, Scroll Bars, Formula Bar, Headings, Workbook Tabs, Gridlines and Title Bar. See [Managed UI Elements](Managed-UI-Elements).
 
-## What does tri-state API mean
+## What does "tri-state" mean?
 
-For each managed element you can choose:
+Each element accepts `UI_Show`, `UI_Hide` or `UI_LeaveUnchanged`, so you change only what you care about. The neutral value is `-1` rather than `0` precisely so an omitted optional argument — which would default to `False` — can never accidentally mean "hide".
 
-- `UI_Show`
-- `UI_Hide`
-- `UI_LeaveUnchanged`
+## Is `UI_ShowExcelUI` the same as restore?
 
-That lets you modify only what you care about without disturbing the rest.
+**No.** It means *show all managed elements*. It does not restore a previously captured baseline. Those are deliberately separate operations. Use `UI_ResetExcelUIToSnapshot` for the baseline.
 
-## How do I avoid leaving Excel in a strange state
+## How many modules do I need?
 
-Use the explicit snapshot lifecycle:
+**Four**, all from `src/`. Importing only `M_EXCEL_UI.bas` will not compile. See [Installation](Installation).
 
-- `UI_CaptureExcelUIState`
-- `UI_ResetExcelUIToSnapshot`
+## Do I need to change my v1.0.1 code?
 
-## Is `UI_ShowExcelUI` the same as restore
+No. Every public procedure, enum member, parameter order and default is preserved. Existing calls compile and behave identically. `TargetScope` was added as an optional trailing parameter specifically so positional callers stay valid.
 
-No.
+## What is new in v1.1.0?
 
-`UI_ShowExcelUI` means show all managed UI elements.
+Window targeting (`UIWindowTargetScope`), structured snapshot results, identity-safe window restoration, owned-bit title-bar control, and the four-module architecture. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
-It does **not** mean restore a previously captured custom baseline.
+## Does targeting affect the Ribbon?
 
-## Is Title Bar control fully reliable
+No. Targeting applies only to Headings, Workbook Tabs and Gridlines. The Ribbon, Status Bar, Scroll Bars and Formula Bar are application-level; the Title Bar is main-window. See [Target Scopes](Target-Scopes).
 
-It is best effort.
+## Do snapshots survive closing Excel?
 
-It works through WinAPI and is more environment-sensitive than the object-model surfaces.
+No. Storage is in memory only and is lost on a VBA project reset or Excel restart. Persist your own state if a workflow must survive a restart.
 
-## Does the demo module represent production orchestration logic
+## Do I need to clear a snapshot?
 
-No.
+Yes, when it is no longer needed. A snapshot retains a live `Window` reference per captured window, and restoring does not release them — only `UI_ClearExcelUIStateSnapshot`, a replacing capture, or a project reset does. `Workbook_BeforeClose` is the natural place. See [Snapshots](Snapshots).
 
-The demo is for interactive showcase and validation. Production orchestration should usually call the core API directly.
+## What happens if a window is closed between capture and restore?
 
-## Do I need the demo builder helper module
+It is reported and skipped. Its captured state is never applied to a replacement window occupying the same collection index. Matching is by retained object identity.
 
-If you want the demo workbook builder, yes.
+## Is title-bar control reliable?
 
-The demo module depends on `M_DEMO_BUILDER.bas`.
+Best effort. It works through WinAPI on `Application.Hwnd` and is more environment-sensitive than the object-model surfaces. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
 
-## Do I need any extra helper module for tests
+## Why does my failure list say `Stage | Detail`?
 
-No separate public test helper module is required in the current repository layout.
+That is the diagnostic contract. `Stage` names the element or phase (`Ribbon`, `TitleBar`, `Headings [Book1 :: Book1]`, `TargetScope`, `Unexpected`); `Detail` carries the host error text or an explicit validation reason. Entries are in insertion order.
 
-Import:
+## Does the demo represent production code?
 
-- `M_EXCEL_UI.bas`
-- `M_EXCEL_UI_REGRESSION_TESTS.bas`
+No. It is for interactive showcase and validation. Production orchestration should call the core API directly.
 
-## Does the repository support Mac
+## Where is the demo workbook?
 
-No.
+Published as a **GitHub Release asset**, not version-controlled. The demo *source modules* are in `demo/`. See [Demo Workbook](Demo-Workbook).
 
-The project is Windows-oriented and Title Bar control is WinAPI-based.
+## Which modules do I need for the tests?
+
+All four `src/` modules plus `test/M_EXCEL_UI_REGRESSION_TESTS.bas`. The harness calls the public API and two internal test seams.
+
+## Does it work on Mac?
+
+No. Windows only — title-bar control is WinAPI-based. Excel for the web and non-Excel VBA hosts are also unsupported.
+
+## Are there external dependencies?
+
+None. No installer, COM add-in, third-party DLL, package manager or non-standard VBA reference.
+
+## Is hidden UI a security boundary?
+
+**No.** Hiding Excel UI does not prevent a knowledgeable user or other code from changing workbook or application state. Use workbook protection and Excel security features for that.

@@ -1,86 +1,125 @@
-# Troubleshooting
+# 🧯 Troubleshooting
 
-This page covers common issues when using `VBA-EXCEL_UI`, the demo workbook, or the regression tests.
+[![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
 
-## Ribbon does not react
+---
 
-### Symptoms
+## 🆘 Excel UI is stuck hidden
 
-- `Ribbon:=UI_Hide` appears to do nothing
-- the demo changes other elements but not Ribbon
-- Ribbon assertions fail in the regression harness
+**Run this first:**
 
-### Likely causes
+```vb
+UI_ShowExcelUI
+```
 
-- host-specific Ribbon behavior
-- Excel4 macro restrictions or environment differences
-- transient UI lag after the call
+It shows every managed element, needs no snapshot, and works from any state — including after a VBA project reset, when the snapshot is gone.
 
-### What to check
+If the module is not currently importable — for example a broken project state — restart Excel. The window style belongs to the process and resets with it.
 
-- verify that other application-level elements respond
-- allow a short settle period after the call
-- run `Test_EXCEL_UI_RunCore` and review Immediate Window output
-- compare behavior in the demo by using **SYNC CHECKBOXES**
+---
 
-## Title Bar does not disappear perfectly
+## ⚙️ Compile errors after upgrading
 
-### Symptoms
+### *Sub or Function not defined*
 
-- a thin strip remains at the top
-- the title bar looks mostly hidden but not perfectly clean
-- hide/show round-trip appears slightly inconsistent
+> [!IMPORTANT]
+> **v1.1.0 requires all four `src/` modules.** Importing only `M_EXCEL_UI.bas` is not a valid installation.
 
-### Likely causes
+Import `M_EXCEL_UI_RUNTIME`, `M_EXCEL_UI_TITLEBAR`, `M_EXCEL_UI_SNAPSHOT` and `M_EXCEL_UI`, then recompile. See [Installation](Installation).
 
-- Title Bar control is WinAPI-based and best effort
-- residual non-client frame rendering
-- Excel version, window state, or desktop composition differences
+### *Ambiguous name detected*
 
-### What to check
+A module was imported twice, or the v1.0.1 single module was left in place alongside the new ones. Remove duplicates and re-import once each.
 
-- test in restored and maximized states
-- run `Test_EXCEL_UI_RunTitleBarOnly`
-- review Immediate Window diagnostics
-- read [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)
+---
 
-## Check boxes do not sync
+## 🎀 Ribbon does not react
 
-### What to verify
+**Symptoms** — `Ribbon:=UI_Hide` appears to do nothing, while other elements respond.
 
-- the sheet name is `DEMO_UI`
-- the expected check box names were created correctly
-- you are using the current demo public routine names:
-  - `Demo_CreateDemoSheet`
-  - `Demo_SyncCheckBoxesToUI`
+**Causes** — host-specific Ribbon behaviour, Excel 4 macro restrictions in the environment, or transient UI lag.
 
-## Demo builder seems to overwrite my content
+**Check**
 
-This is expected.
+- Do other application-level elements respond? If so, the API path is fine.
+- Allow a short settle period after the call.
+- Run `Test_EXCEL_UI_RunCore` and read the Immediate Window.
+- In the demo, use **SYNC CHECKBOXES** to see what the module can actually read.
 
-`Demo_CreateDemoSheet` performs a destructive rebuild of the demo sheet.
+> [!NOTE]
+> Ribbon control depends on legacy macro support and is documented as best effort. A failed Ribbon *read* does not block the *write* — it only disables no-op suppression.
 
-Do not store unrelated content on `DEMO_UI`.
+---
 
-## Snapshot reset does not restore everything exactly
+## 🪟 Title bar does not hide cleanly
 
-This can happen when:
+**Symptoms** — a thin strip remains, or the round-trip looks slightly inconsistent.
 
-- the set of open windows changed
-- the window order changed
-- Title Bar behavior differs by environment
-- Ribbon or Title Bar state could not be read during capture
+**Causes** — the WinAPI path is best effort; residual non-client frame rendering; Excel version, window state or desktop composition differences.
 
-Snapshot/reset is documented as best effort, especially for per-window restore.
+**Check**
 
-## Tests fail after I already captured a snapshot manually
+- Test in both restored and maximized states.
+- Run `Test_EXCEL_UI_RunTitleBarOnly`.
+- Read [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
 
-The regression harness intentionally avoids overwriting a pre-existing explicit snapshot lifecycle.
+---
 
-Some snapshot-related cases are skipped when an explicit `EXCEL_UI` snapshot already existed before the run.
+## 🔁 Title bar will not come back
 
-## Immediate Window shows logged failures but execution continued
+**Symptom** — `UI_ShowExcelUI` reports success but the title bar stays hidden.
 
-That is normal for many repository paths.
+**Cause** — this was a defect in pre-release v1.1.0 builds. If the first title-bar call after a VBA project reset was a *show* while the frame was already hidden, the module captured an all-zero baseline and the merge became a no-op.
 
-The project is intentionally fail-soft in many public-facing flows.
+**Fixed in v1.1.0 as shipped.** A show with no captured baseline now restores the full owned frame.
+
+**If you see it** — you are running an intermediate build. Update `M_EXCEL_UI_TITLEBAR.bas` to the released version. To recover immediately, restart Excel.
+
+---
+
+## 📸 Restore does not reproduce everything
+
+**Expected when:**
+
+| Situation | Behaviour |
+|---|---|
+| A captured window was closed | Reported and skipped — state is never applied to a replacement |
+| A window opened after capture | Left unchanged — nothing was captured for it |
+| An element was unreadable at capture | Left alone — restore never writes an uncaptured value |
+
+Windows being **reordered** is *not* a cause. Restoration matches by retained object identity, not collection index. See [Snapshots](Snapshots).
+
+Look for entries like:
+
+```text
+WindowIdentity [Book1 :: Book1] | captured window is no longer open or usable; no state was applied
+```
+
+---
+
+## ☑️ Demo check boxes do not sync
+
+Verify the sheet is named `DEMO_UI`, the expected check box names exist, and you are calling `Demo_SyncCheckBoxesToUI`. If the sheet looks wrong, rebuild with `Demo_CreateDemoSheet`.
+
+---
+
+## 💥 Demo builder overwrote my content
+
+Expected. `Demo_CreateDemoSheet` performs a destructive rebuild of `DEMO_UI`. Do not store unrelated data on that sheet.
+
+---
+
+## 📝 Immediate Window shows failures but execution continued
+
+Normal. The project is deliberately fail-soft: one failed element does not stop later ones.
+
+Some diagnostics appear during a **passing** test run — `UI_ResetExcelUIToSnapshot failed @ NoSnapshot` during `TST_Case_ResetWithoutSnapshot_NoOp` is the expected behaviour being observed.
+
+> [!TIP]
+> If you need failures as data rather than log output, use `UI_SetExcelUI_WithResult` and inspect `FailureCount` and `FailureList`.
+
+---
+
+## 🔢 A diagnostic reads `0:` with no description
+
+You are on an intermediate pre-release build. The error-text builders read the `Err` object *after* `On Error Resume Next`, and any form of `On Error` resets `Err`. Fixed in v1.1.0 as shipped — update all four `src/` modules.

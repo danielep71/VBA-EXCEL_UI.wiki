@@ -1,42 +1,74 @@
-### VBA-EXCEL_UI Wiki
+### 🪟 VBA Excel UI
 
-- [Home](Home)
-- [Core API](Core-API)
-- [Managed UI Elements](Managed-UI-Elements)
-- [Demo Workbook](Demo-Workbook)
-- [Regression Tests](Regression-Tests)
-- [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)
-- [Examples](Examples)
-- [Troubleshooting](Troubleshooting)
-- [FAQ](FAQ)
+**[🏠 Home](Home)**
 
 ---
 
-### Core workflow
+### 📚 Guides
 
-- `UI_SetExcelUI`
-- `UI_SetExcelUI_WithResult`
-- `UI_HideExcelUI`
-- `UI_ShowExcelUI`
+- [📦 Installation](Installation)
+- [🧩 Core API](Core-API)
+- [🎯 Target Scopes](Target-Scopes)
+- [🎚️ Managed UI Elements](Managed-UI-Elements)
+- [📸 Snapshots](Snapshots)
+- [🏗️ Architecture](Architecture)
+- [🪟 Title Bar / WinAPI](Title-Bar---WinAPI-Notes)
 
-### Snapshot workflow
+### 🛠️ Practical
 
-- `UI_CaptureExcelUIState`
-- `UI_ResetExcelUIToSnapshot`
-- `UI_HasExcelUIStateSnapshot`
-- `UI_ClearExcelUIStateSnapshot`
+- [💡 Examples](Examples)
+- [🖼️ Demo Workbook](Demo-Workbook)
+- [✅ Regression Tests](Regression-Tests)
+- [🧯 Troubleshooting](Troubleshooting)
+- [❓ FAQ](FAQ)
 
-### Demo workflow
+---
 
-- `Demo_CreateDemoSheet`
-- `Demo_ShowSelectedUI`
-- `Demo_HideSelectedUI`
-- `Demo_SyncCheckBoxesToUI`
-- `Demo_CaptureUIState`
-- `Demo_ResetUIToCapturedState`
+### ⚡ Core workflow
 
-### Test runners
+```vb
+UI_SetExcelUI
+UI_SetExcelUI_WithResult
+UI_HideExcelUI
+UI_ShowExcelUI
+```
 
-- `Test_EXCEL_UI_RunCore`
-- `Test_EXCEL_UI_RunTitleBarOnly`
-- `Test_EXCEL_UI_RunAll`
+### 📸 Snapshot workflow
+
+```vb
+UI_CaptureExcelUIState
+UI_CaptureExcelUIState_WithResult
+UI_ResetExcelUIToSnapshot
+UI_ResetExcelUIToSnapshot_WithResult
+UI_HasExcelUIStateSnapshot
+UI_ClearExcelUIStateSnapshot
+```
+
+### 🎯 Enums
+
+```vb
+UIVisibility
+UIWindowTargetScope
+```
+
+### ✅ Test runners
+
+```vb
+Test_EXCEL_UI_RunCore
+Test_EXCEL_UI_RunTitleBarOnly
+Test_EXCEL_UI_RunSnapshotIdentity
+Test_EXCEL_UI_RunAll
+```
+
+---
+
+### 🆘 Stuck?
+
+```vb
+UI_ShowExcelUI
+```
+
+---
+
+- [📄 Changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+- [⬇️ Releases](https://github.com/danielep71/VBA-EXCEL_UI/releases)

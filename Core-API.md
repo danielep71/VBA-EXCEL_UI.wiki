@@ -1,38 +1,89 @@
-# Core API
+# 🧩 Core API
 
-This page documents the public API exposed by `M_EXCEL_UI.bas`.
+[![Members](https://img.shields.io/badge/Public_Members-12-217346?style=flat-square)](#-public-surface)
+[![Compatibility](https://img.shields.io/badge/v1.0.1_calls-unchanged-2ea44f?style=flat-square)](#-backward-compatibility)
 
-## Public surface
+Everything documented here lives in `M_EXCEL_UI.bas`, the public facade. The other three production modules are internal.
 
-- `UIVisibility`
-- `UI_SetExcelUI`
-- `UI_SetExcelUI_WithResult`
-- `UI_HideExcelUI`
-- `UI_ShowExcelUI`
-- `UI_CaptureExcelUIState`
-- `UI_ResetExcelUIToSnapshot`
-- `UI_HasExcelUIStateSnapshot`
-- `UI_ClearExcelUIStateSnapshot`
+---
 
-## Enum: `UIVisibility`
+## 📋 Public surface
 
-The core module uses an explicit tri-state enum instead of Boolean optional arguments.
+### Enums
+
+| Member | Purpose |
+|---|---|
+| `UIVisibility` | Tri-state per element: show, hide, leave unchanged |
+| `UIWindowTargetScope` | 🆕 Which windows receive window-level changes |
+
+### Selective application
+
+| Member | Type | Diagnostics |
+|---|---|---|
+| `UI_SetExcelUI` | `Sub` | Immediate Window |
+| `UI_SetExcelUI_WithResult` | `Function` | Structured, returned as data |
+
+### Convenience wrappers
+
+| Member | Meaning |
+|---|---|
+| `UI_HideExcelUI` | Hide every managed element |
+| `UI_ShowExcelUI` | Show every managed element — **not** "restore" |
+
+### Snapshot lifecycle
+
+| Member | Type | Diagnostics |
+|---|---|---|
+| `UI_CaptureExcelUIState` | `Sub` | Immediate Window |
+| `UI_CaptureExcelUIState_WithResult` | 🆕 `Function` | Structured |
+| `UI_ResetExcelUIToSnapshot` | `Sub` | Immediate Window |
+| `UI_ResetExcelUIToSnapshot_WithResult` | 🆕 `Function` | Structured |
+| `UI_HasExcelUIStateSnapshot` | `Function` | — |
+| `UI_ClearExcelUIStateSnapshot` | `Sub` | — |
+
+---
+
+## 🎚️ `UIVisibility`
 
 ```vb
 Public Enum UIVisibility
-    UI_LeaveUnchanged = -1
-    UI_Hide = 0
-    UI_Show = 1
+    UI_LeaveUnchanged = -1     'Do not touch this UI element
+    UI_Hide = 0                'Hide this UI element
+    UI_Show = 1                'Show this UI element
 End Enum
 ```
 
-This prevents omitted optional arguments from accidentally behaving like `False`.
+| Value | Meaning |
+|---|---|
+| `UI_Show` | Make the element visible |
+| `UI_Hide` | Make the element hidden |
+| `UI_LeaveUnchanged` | Do not read or write the element |
+| *argument omitted* | Equivalent to `UI_LeaveUnchanged` |
 
-## `UI_SetExcelUI`
+> [!NOTE]
+> The neutral member is **negative**, deliberately. An omitted optional `Boolean` defaults to `False`, which would read as an instruction to hide. Making the neutral value `-1` means a forgotten argument can never accidentally hide something.
 
-Main selective entry point.
+Invalid numeric values can still reach an enum-typed parameter at runtime, so every requested value is validated before use and an out-of-range argument is reported as a failure rather than silently treated as a hide.
 
-Example:
+---
+
+## 🎯 `UIWindowTargetScope` 🆕
+
+```vb
+Public Enum UIWindowTargetScope
+    UI_TargetAllExcelWindows = 0          'Every current Excel window
+    UI_TargetActiveWindow = 1             'Application.ActiveWindow only
+    UI_TargetActiveWorkbookWindows = 2    'ActiveWorkbook.Windows
+End Enum
+```
+
+Affects **only** Headings, Workbook Tabs and Gridlines. See **[Target Scopes](Target-Scopes)**.
+
+---
+
+## 🔧 `UI_SetExcelUI`
+
+The primary selective entry point.
 
 ```vb
 UI_SetExcelUI _
@@ -43,27 +94,20 @@ UI_SetExcelUI _
     Headings:=UI_Hide, _
     WorkbookTabs:=UI_Hide, _
     Gridlines:=UI_Hide, _
-    TitleBar:=UI_Hide
+    TitleBar:=UI_Hide, _
+    TargetScope:=UI_TargetActiveWindow
 ```
 
-Main characteristics:
+- Only explicitly requested elements are touched.
+- Best effort: one failed element does not prevent later ones.
+- Failures are logged to the Immediate Window as `ProcName failed @ Stage | Detail`.
+- `ScreenUpdating` is preserved.
 
-- tri-state per element
-- best-effort processing
-- fire-and-forget behavior
-- Immediate Window diagnostics on unexpected or element-level issues
+---
 
-## `UI_SetExcelUI_WithResult`
+## 📊 `UI_SetExcelUI_WithResult`
 
-Structured-result variant of the same selective API.
-
-It returns:
-
-- Boolean success flag
-- `FailureCount`
-- optional `FailureList`
-
-Example:
+Same behaviour, diagnostics returned as data instead of logged.
 
 ```vb
 Dim OK As Boolean
@@ -74,12 +118,7 @@ Dim i As Long
 OK = UI_SetExcelUI_WithResult( _
         Ribbon:=UI_Hide, _
         StatusBar:=UI_Show, _
-        ScrollBars:=UI_Hide, _
-        FormulaBar:=UI_LeaveUnchanged, _
         Headings:=UI_Hide, _
-        WorkbookTabs:=UI_Hide, _
-        Gridlines:=UI_Hide, _
-        TitleBar:=UI_Hide, _
         FailureCount:=FailureCount, _
         FailureList:=FailureList)
 
@@ -90,91 +129,71 @@ If Not OK Then
 End If
 ```
 
-Failure list entries follow this pattern:
+| Output | Meaning |
+|---|---|
+| `True` | No failure recorded |
+| `False` | One or more failures recorded |
+| `FailureCount` | Number of recorded failures |
+| `FailureList` | Optional 1-based `String` array, `"Stage \| Detail"` |
 
-```text
-Stage | Detail
-```
+> [!TIP]
+> `FailureList` is populated **only** when you supply the argument. Omit it if you only need the count.
 
-## Convenience wrappers
+**Choose this entry point when** initialization must confirm success, automated tests need deterministic failure data, or a workflow must display or persist diagnostics.
 
-### `UI_HideExcelUI`
+---
 
-Hide all managed UI elements.
-
-```vb
-UI_HideExcelUI
-```
-
-### `UI_ShowExcelUI`
-
-Show all managed UI elements.
+## 🔁 Convenience wrappers
 
 ```vb
-UI_ShowExcelUI
+UI_HideExcelUI    'every managed element hidden
+UI_ShowExcelUI    'every managed element shown
 ```
 
-Important:
+> [!WARNING]
+> `UI_ShowExcelUI` means **show all managed UI**. It does **not** restore a previously captured baseline. Those are deliberately separate operations — see [Snapshots](Snapshots).
 
-- this means **show all managed UI**
-- it does **not** restore a previously captured custom state
+Both use the default all-windows scope.
 
-## Explicit snapshot lifecycle
+---
 
-Use this workflow when you want to restore a captured managed baseline later.
-
-### `UI_CaptureExcelUIState`
-
-Capture the current managed UI state.
+## 📸 Snapshot lifecycle
 
 ```vb
-UI_CaptureExcelUIState
+UI_CaptureExcelUIState          'record the current managed baseline
+UI_HideExcelUI                  'constrain the shell
+'   ... workflow ...
+UI_ResetExcelUIToSnapshot       'give the interface back
+UI_ClearExcelUIStateSnapshot    'release retained window references
 ```
 
-### `UI_ResetExcelUIToSnapshot`
-
-Best-effort restore to the most recently captured managed snapshot.
+Structured variants return the same contract as `UI_SetExcelUI_WithResult`:
 
 ```vb
-UI_ResetExcelUIToSnapshot
+Dim OK As Boolean
+Dim FailureCount As Long
+Dim FailureList As Variant
+
+OK = UI_CaptureExcelUIState_WithResult(FailureCount, FailureList)
+OK = UI_ResetExcelUIToSnapshot_WithResult(FailureCount, FailureList)
 ```
 
-### `UI_HasExcelUIStateSnapshot`
+`UI_HasExcelUIStateSnapshot` reports availability, not completeness — a snapshot built from a partially readable UI still returns `True`.
 
-Check whether a snapshot is currently available.
+> [!IMPORTANT]
+> A snapshot retains a live `Window` reference per captured window. Restoring does **not** release them; only `UI_ClearExcelUIStateSnapshot`, a replacing capture, or a project reset does. See [Snapshots](Snapshots).
 
-```vb
-Debug.Print UI_HasExcelUIStateSnapshot
-```
+---
 
-### `UI_ClearExcelUIStateSnapshot`
+## 🛡️ Error model
 
-Clear any captured snapshot.
+- Public entry points are **fail-soft** and never raise to callers.
+- Fire-and-forget procedures log; `_WithResult` procedures return data.
+- One failed element does not prevent later requested elements.
+- Diagnostic format: `Stage | Detail`, in insertion order.
 
-```vb
-UI_ClearExcelUIStateSnapshot
-```
+---
 
-## Error model
+## 🔒 Backward compatibility
 
-The core API is deliberately fail-soft:
-
-- public procedures do not re-raise ordinary element-level failures
-- best-effort processing continues across later elements
-- the structured-result path lets callers inspect failures explicitly
-
-## Scope model
-
-The API manages three surface categories:
-
-- **Application-level**
-  - Ribbon
-  - Status Bar
-  - Scroll Bars
-  - Formula Bar
-- **Window-level**
-  - Headings
-  - Workbook Tabs
-  - Gridlines
-- **Window frame**
-  - Title Bar through WinAPI on `Application.Hwnd`
+Every v1.0.1 member is preserved with unchanged name, parameter order and default. `TargetScope` is declared **after** `FailureCount` and `FailureList` in `UI_SetExcelUI_WithResult`, so existing positional callers are unaffected.

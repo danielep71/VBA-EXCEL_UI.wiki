@@ -1,82 +1,116 @@
-# Title Bar / WinAPI Notes
+# 🪟 Title Bar / WinAPI Notes
 
-This page explains the WinAPI-specific aspects of title-bar control in `VBA-EXCEL_UI`.
+[![Platform](https://img.shields.io/badge/Windows-only-0078D6?style=flat-square&logo=windows&logoColor=white)](#-platform)
+[![Effort](https://img.shields.io/badge/behaviour-best_effort-d97706?style=flat-square)](#%EF%B8%8F-why-best-effort-matters-here)
+[![Owned bits](https://img.shields.io/badge/owned_mask-%26HCF0000-6f42c1?style=flat-square)](#-ownership-model)
 
-## Why title-bar control is special
+The most operating-system-sensitive part of the project, isolated in `M_EXCEL_UI_TITLEBAR`.
 
-Most of the toolkit uses the Excel object model:
+---
 
-- `Application.DisplayStatusBar`
-- `Application.DisplayScrollBars`
-- `Application.DisplayFormulaBar`
-- `Window.DisplayHeadings`
-- `Window.DisplayWorkbookTabs`
-- `Window.DisplayGridlines`
+## ❓ Why it is special
 
-Title-bar visibility is different because Excel does not expose a direct object-model switch for it.
+Every other managed surface has an object-model property:
 
-So the module uses WinAPI against:
+```vb
+Application.DisplayStatusBar
+Application.DisplayScrollBars
+Application.DisplayFormulaBar
+Window.DisplayHeadings
+Window.DisplayWorkbookTabs
+Window.DisplayGridlines
+```
 
-- `Application.Hwnd`
+Excel exposes **no** equivalent for title-bar visibility. The only route from VBA is a `GWL_STYLE` update on the top-level window identified by `Application.Hwnd`.
 
-## What the module does
+---
 
-At a high level, the title-bar helper:
+## 🔐 Ownership model
 
-1. reads the current window style
-2. snapshots the original style when needed
-3. changes specific frame-related style bits
-4. writes the updated style back
-5. asks Windows to recalculate and repaint the non-client frame
+The module claims exactly five style bits and nothing else:
 
-Typical style bits involved include:
+| Constant | Value | Controls |
+|---|---|---|
+| `WS_CAPTION` | `&HC00000` | Caption bar |
+| `WS_SYSMENU` | `&H80000` | System menu |
+| `WS_THICKFRAME` | `&H40000` | Sizing frame |
+| `WS_MINIMIZEBOX` | `&H20000` | Minimize box |
+| `WS_MAXIMIZEBOX` | `&H10000` | Maximize box |
 
-- `WS_CAPTION`
-- `WS_SYSMENU`
-- `WS_MAXIMIZEBOX`
-- `WS_MINIMIZEBOX`
-- `WS_THICKFRAME`
+Their union is `TITLEBAR_OWNED_STYLE_MASK = &HCF0000`.
 
-The current implementation removes the sizing frame as part of the hide path and restores the original captured style on the show path.
+> [!IMPORTANT]
+> **Showing merges only the owned bits into the *current* style.** It does not restore a whole historical `GWL_STYLE` value. That distinction matters: restoring a whole captured value would silently overwrite unrelated style changes made later by Excel, another add-in, or your own code.
 
-## Why best effort matters here
+```text
+NewStyle = (CurrentStyle And Not OWNED_MASK) Or (RequestedBits And OWNED_MASK)
+```
 
-Title-bar behavior is more environment-sensitive than the object-model-based surfaces.
+Bits supplied outside the mask are ignored defensively, so a caller cannot widen this module's ownership.
 
-It can vary with:
+---
 
-- Excel version
-- window state
-- desktop composition behavior
-- host rendering quirks
-- timing of non-client repaint
+## 🔁 Operation sequence
 
-That is why the repository consistently documents Title Bar control as **best effort**.
+1. Validate `Application.Hwnd`
+2. Read the live `GWL_STYLE`
+3. Capture the owned bits on first use for this handle; re-capture if the handle changes
+4. **Hide** — supply zero owned bits · **Show** — supply the captured bits
+5. Short-circuit if no owned bit would change
+6. Write the merged style
+7. Refresh the non-client frame with `SWP_FRAMECHANGED`
 
-## Reading title-bar state
+Steps 5 and 7 are paired deliberately: the frame is refreshed only after an actual write, never after a no-op.
 
-The project also includes best-effort WinAPI readers for title-bar visibility so that:
+---
 
-- the demo can synchronize check boxes
-- the regression harness can assert current state
-- snapshot / restore can capture and restore title-bar state when readable
+## 🆘 Cold-start recovery
 
-## Practical guidance
+The captured baseline lives in module memory. The window style does not — it belongs to the running Excel process and survives a VBA project reset.
 
-When validating Title Bar behavior:
+> [!NOTE]
+> When a **show** is requested and **no baseline was ever captured** for the current handle, the module restores the **full owned frame** rather than re-applying whatever bits are currently set.
 
-- test in restored and maximized states
-- use the demo to observe visible behavior
-- run `Test_EXCEL_UI_RunTitleBarOnly`
-- treat tiny visual differences as environment-specific until proven otherwise
+Without that fallback, a show issued after a project reset while the frame was already hidden would capture an all-zero baseline, merge it, find nothing to change, and report success — leaving the title bar hidden with no way back through the public API. The fallback is what keeps `UI_ShowExcelUI` a real recovery path.
 
-## What not to assume
+---
 
-Do not assume that Title Bar control behaves exactly like:
+## 🖥️ Platform
 
-- Status Bar
-- Scroll Bars
-- Gridlines
-- other pure object-model surfaces
+Windows only. Three declaration paths through conditional compilation:
 
-It is the most OS-sensitive part of the repository.
+| Host | APIs |
+|---|---|
+| VBA7 + Win64 | `GetWindowLongPtr` / `SetWindowLongPtr` |
+| VBA7 + Win32 | `GetWindowLong` / `SetWindowLong`, `LongPtr` handles |
+| Pre-VBA7 | `GetWindowLong` / `SetWindowLong`, `Long` handles |
+
+---
+
+## ⚠️ Why best effort matters here
+
+Behaviour can vary with Excel version, window state, Windows desktop composition, other loaded add-ins, and the timing of non-client repaint.
+
+**When validating:**
+
+- test in both restored and maximized states;
+- run `Test_EXCEL_UI_RunTitleBarOnly`;
+- observe visible behaviour through the demo;
+- treat small visual differences as environment-specific until proven otherwise.
+
+**Do not assume** the title bar behaves like Status Bar, Scroll Bars or Gridlines. Those are pure object-model surfaces; this is not.
+
+---
+
+## 🧪 Coverage
+
+| Case | Validates |
+|---|---|
+| `TST_Case_TitleBarRoundTrip` | Live hide/show against the real window |
+| `TST_Case_TitleBarOwnedBitPreservation` | Merge policy as pure arithmetic, no host required |
+| `TST_Case_TitleBarShowRecoversWithoutBaseline` | Cold-start recovery with no captured baseline |
+
+The third clears the frame through the harness's own WinAPI helpers — which this module never observes — then discards the baseline via `UI_InternalResetTitleBarBaseline`, so both halves of the precondition are established explicitly.
+
+> [!TIP]
+> Under `Test_EXCEL_UI_RunTitleBarOnly` the round-trip case runs first and captures a baseline. That is why the recovery case must reset it explicitly rather than relying on session state.

@@ -1,120 +1,103 @@
-# Managed UI Elements
+# 🎚️ Managed UI Elements
 
-This page explains the UI surfaces managed by `VBA-EXCEL_UI` and how each one behaves.
+[![Elements](https://img.shields.io/badge/managed_elements-8-217346?style=flat-square)](#-at-a-glance)
+[![Scopes](https://img.shields.io/badge/scope_categories-3-0969da?style=flat-square)](#-at-a-glance)
 
-## Overview
+Eight elements across three scope categories. The distinction matters, because Excel does not expose them all at the same level.
 
-The toolkit manages three categories of UI surface:
+---
 
-- application-level
-- window-level
-- window-frame
+## 📊 At a glance
 
-This distinction matters because not all Excel UI elements behave at the same scope.
+| Element | Category | Mechanism | Targetable | Reliability |
+|---|---|---|:---:|---|
+| 🎀 Ribbon | Application | `ExecuteExcel4Macro` | — | ⚠️ Best effort |
+| 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | ✅ Object model |
+| ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | ✅ Object model |
+| ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | ✅ Object model |
+| 🔢 Headings | Window | `Window.DisplayHeadings` | ✅ | ✅ Object model |
+| 📑 Workbook Tabs | Window | `Window.DisplayWorkbookTabs` | ✅ | ✅ Object model |
+| ▦ Gridlines | Window | `Window.DisplayGridlines` | ✅ | ✅ Object model |
+| 🪟 Title Bar | Main window | WinAPI on `Application.Hwnd` | — | ⚠️ Best effort |
 
-## Application-level elements
+---
 
-These are controlled at the Excel application instance level.
+## 🖥️ Application-level
 
-Managed elements:
+Affect the **current Excel instance**, not one workbook. Window targeting does not apply.
 
-- Ribbon
-- Status Bar
-- Scroll Bars
-- Formula Bar
+### 🎀 Ribbon
 
-Typical characteristics:
+The only application-level element without a plain Boolean property.
 
-- they affect the current Excel instance
-- they are not tied to just one workbook
-- they are generally simpler to control than title-bar behavior
+- **Write** — `Show.TOOLBAR("Ribbon", True/False)` via `Application.ExecuteExcel4Macro`
+- **Read** — `Application.CommandBars("Ribbon").Visible`, falling back to `Get.ToolBar(7, "Ribbon")`
 
-### Ribbon
+> [!NOTE]
+> A failed Ribbon **read** is not a failure of the operation. It only disables no-op suppression; the write is still attempted. Ribbon control depends on legacy macro support in the host and is documented as best effort throughout.
 
-Ribbon control is handled through best-effort helper logic rather than a plain Boolean property.
+### 📊 Status Bar · ↕️ Scroll Bars · ƒ Formula Bar
 
-Internally, the project uses Excel4 macro calls for write operations and best-effort read logic for assertions and sync flows.
+Straightforward `Application.Display…` properties, written through the shared late-bound helper with read-before-write no-op suppression.
 
-### Status Bar
+---
 
-Controlled through:
+## 🪟 Window-level
 
-- `Application.DisplayStatusBar`
+Applied per Excel window. **These three respond to [target scopes](Target-Scopes).**
 
-### Scroll Bars
+### 🔢 Headings · 📑 Workbook Tabs · ▦ Gridlines
 
-Controlled through:
+Written through `Window.DisplayHeadings`, `Window.DisplayWorkbookTabs` and `Window.DisplayGridlines`.
 
-- `Application.DisplayScrollBars`
+Which windows are visited depends on the requested scope:
 
-### Formula Bar
+| Scope | Visits |
+|---|---|
+| `UI_TargetAllExcelWindows` *(default)* | `Application.Windows` |
+| `UI_TargetActiveWindow` | `Application.ActiveWindow` |
+| `UI_TargetActiveWorkbookWindows` | `ActiveWorkbook.Windows` |
 
-Controlled through:
+> [!IMPORTANT]
+> Snapshot restoration for these three is **identity-safe**. State is matched by the retained `Window` object, never by collection index, so reordered windows restore correctly and a replacement window never inherits another window's state. See [Snapshots](Snapshots).
 
-- `Application.DisplayFormulaBar`
+Each window has its own error boundary: one unusable window is recorded and skipped, and the remaining windows are still attempted.
 
-## Window-level elements
+---
 
-These are applied to each open Excel window.
+## 🖼️ Window frame
 
-Managed elements:
+### 🪟 Title Bar
 
-- Headings
-- Workbook Tabs
-- Gridlines
+Excel exposes no object-model switch, so this uses WinAPI against `Application.Hwnd`.
 
-Typical characteristics:
+The module claims exactly five `GWL_STYLE` bits — `WS_CAPTION`, `WS_SYSMENU`, `WS_THICKFRAME`, `WS_MINIMIZEBOX`, `WS_MAXIMIZEBOX` — and **merges only those into the current style**.
 
-- they are window-scoped, not workbook-scoped in the narrow sense
-- the core apply path iterates `Application.Windows`
-- restore behavior is best effort when the set or order of windows changes
+> [!WARNING]
+> It does **not** restore a whole previously captured style value. Doing so would overwrite unrelated style changes made later by Excel or another component. Every unrelated bit is preserved exactly.
 
-### Headings
+Full detail in **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
 
-Controlled through:
+---
 
-- `Window.DisplayHeadings`
+## 🧭 Diagnosing by scope
 
-### Workbook Tabs
+When something behaves unexpectedly, the scope category usually points at the cause:
 
-Controlled through:
+| Symptom scope | Look at |
+|---|---|
+| Whole Excel instance affected | Application-level property, or the Ribbon's Excel 4 path |
+| Some windows changed, others not | Target scope, or a per-window failure entry |
+| Frame looks wrong | WinAPI path, window state, desktop composition |
 
-- `Window.DisplayWorkbookTabs`
+Failure entries name the element and, for window-level work, the window:
 
-### Gridlines
+```text
+Headings [Book1 :: Book1] | <reason>
+```
 
-Controlled through:
+---
 
-- `Window.DisplayGridlines`
+## 🚫 Not a security boundary
 
-## Window-frame element
-
-### Title Bar
-
-Title-bar control is different from the other managed surfaces.
-
-Excel does not expose a direct object-model switch for title-bar visibility, so the project uses WinAPI against:
-
-- `Application.Hwnd`
-
-Behavior summary:
-
-- reads current main-window style
-- snapshots original style for the current handle
-- removes relevant frame bits when hiding
-- restores original captured style when showing
-- refreshes the non-client frame after style change
-
-This is the most environment-sensitive area of the repository.
-
-See also:
-
-- [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)
-
-## Practical reminder
-
-`UI_SetExcelUI` lets you mix these scopes in one call, but it still helps to think in scope categories when diagnosing behavior:
-
-- application-level issues usually affect the whole Excel instance
-- window-level issues usually involve `Application.Windows`
-- title-bar issues usually involve WinAPI behavior and window state
+Hiding Excel UI does not prevent a knowledgeable user or other code from changing workbook or application state. Use workbook protection and Excel security features for that.
