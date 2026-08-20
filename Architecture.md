@@ -2,6 +2,7 @@
 
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=flat-square)](Installation)
 [![Graph](https://img.shields.io/badge/dependency_graph-acyclic-2ea44f?style=flat-square)](#-dependency-graph)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 v1.1.0 decomposed the original single-module implementation into four cohesive modules, keeping `M_EXCEL_UI` as the public facade.
 
@@ -23,17 +24,31 @@ Holds **no** mutable state.
 | Quiet-update scope | `UI_RuntimeBeginQuietUpdate`, `UI_RuntimeEndQuietUpdate` |
 | Host access | `UI_RuntimeTryGetRibbonVisible`, `UI_RuntimeTrySetRibbonVisibleIfNeeded`, `UI_RuntimeTryGetBooleanProperty`, `UI_RuntimeTrySetBooleanPropertyIfNeeded` |
 
-Holds **no** mutable state, and has **no** project-module dependency.
+Has **no** project-module dependency.
+
+It holds one piece of mutable state: a one-shot regression seam for failure-list growth. Everything else is stateless.
+
+> [!IMPORTANT]
+> The failure accumulator is reached **from error handlers**, so it is built so that the outputs which cannot fail happen before the ones that can. `Succeeded` is cleared and `FailureCount` incremented before any allocation is attempted, because a diagnostic that replaces the failure it was invoked to record is worse than no diagnostic at all.
+>
+> `FailureCount` is therefore authoritative and `FailureList` is best effort. They can disagree — but never silently: a `Diagnostics` marker is written into an existing slot when the list cannot grow, because reporting an allocation failure must not itself allocate.
 
 ### `M_EXCEL_UI_SNAPSHOT` — snapshot subsystem
 
-Owns all snapshot state, the retained `Window` identities, and both capture and restoration passes. See **[Snapshots](Snapshots)**.
+Owns all snapshot state, the retained `Window` identities, the captured title-bar frame identity, and both capture and restoration passes. See **[Snapshots](Snapshots)**.
 
 ### `M_EXCEL_UI_TITLEBAR` — WinAPI subsystem
 
-Owns every WinAPI declaration, the owned style-bit mask, and handle-scoped mutable state. See **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
+Owns every WinAPI declaration, the owned style-bit mask, and a **per-window frame registry** keyed by top-level handle. See **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
 
 Has **no** project-module dependency — which is why it carries its own error-text builder rather than calling the runtime one. The duplication is the price of that isolation and is intentional.
+
+Its surface is split deliberately: explicit-handle entry points for callers that must read now and write later, and active-window wrappers for callers that have no target of their own.
+
+| Form | Used by |
+|---|---|
+| `…ForHwnd` / `…ForHwndIfNeeded` | `M_EXCEL_UI_SNAPSHOT` — holds a captured target |
+| `UI_TryGetTitleBarVisible` / `UI_TrySetTitleBarVisibleIfNeeded` | `M_EXCEL_UI` — acts on the active window |
 
 ---
 
@@ -65,11 +80,28 @@ UI_ApplyExcelUIState                    (shared worker)
         ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
         ├─ Ribbon            ──► UI_RuntimeTrySetRibbonVisibleIfNeeded
         ├─ window-level      ──► UI_ApplyWindowLevelState   (per window)
-        ├─ title bar         ──► UI_TrySetTitleBarVisibleIfNeeded
+        ├─ title bar         ──► UI_TrySetTitleBarVisibleIfNeeded   (active window)
         └─ leave quiet-update scope
 ```
 
 Both selective entry points delegate to one worker, so validation, ordering and best-effort semantics cannot drift between the logging and structured-result paths.
+
+Snapshot restoration takes a different route for the title bar, and the difference is the point:
+
+```text
+UI_ResetExcelUIToSnapshot  /  …_WithResult
+        │
+        ▼
+UI_SnapshotRestoreCore
+        │
+        ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
+        ├─ Ribbon            ──► UI_RuntimeTrySetRibbonVisibleIfNeeded   (active window)
+        ├─ per window        ──► retained Window object, liveness-probed
+        └─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame
+                                 then UI_TrySetTitleBarVisibleForHwndIfNeeded
+```
+
+The apply path acts on the active window; the restore path acts on the **captured** window. Only the Ribbon cannot make that distinction, because no mechanism Excel exposes for it accepts a window.
 
 ---
 

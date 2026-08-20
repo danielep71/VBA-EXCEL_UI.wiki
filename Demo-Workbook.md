@@ -54,6 +54,11 @@ Demo_CreateDemoSheet
 | `Demo_PresetKiosk` | Kiosk selection profile |
 | `Demo_PresetAnalyst` | Analyst selection profile |
 | `Demo_PresetMinimal` | Minimal selection profile |
+
+> [!WARNING]
+> **The preset controls are known not to work** in the published demo workbook, and the demo does not yet exercise the v1.1.0 or v1.1.1 headline features — window targeting, structured `*_WithResult` diagnostics, the snapshot lifecycle, or multi-window behaviour.
+>
+> A rebuilt demo is scheduled for v1.2.0. Until then, the [Examples](Examples) page is the accurate reference for what the component does.
 | `Demo_CaptureUIState` | Capture the managed baseline |
 | `Demo_ResetUIToCapturedState` | Restore the captured baseline |
 

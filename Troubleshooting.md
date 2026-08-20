@@ -1,6 +1,7 @@
 # 🧯 Troubleshooting
 
 [![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 ---
 
@@ -23,13 +24,55 @@ If the module is not currently importable — for example a broken project state
 ### *Sub or Function not defined*
 
 > [!IMPORTANT]
-> **v1.1.0 requires all four `src/` modules.** Importing only `M_EXCEL_UI.bas` is not a valid installation.
+> **All four `src/` modules are required.** Importing only `M_EXCEL_UI.bas` is not a valid installation.
 
 Import `M_EXCEL_UI_RUNTIME`, `M_EXCEL_UI_TITLEBAR`, `M_EXCEL_UI_SNAPSHOT` and `M_EXCEL_UI`, then recompile. See [Installation](Installation).
 
 ### *Ambiguous name detected*
 
 A module was imported twice, or the v1.0.1 single module was left in place alongside the new ones. Remove duplicates and re-import once each.
+
+---
+
+## 🎀 Ribbon changed on the wrong window
+
+**Symptom** — the Ribbon hid or reappeared on a different workbook window than expected, or a restored snapshot left the original window's Ribbon unchanged.
+
+**This is expected.** Ribbon visibility is **per workbook window** under the Single Document Interface, and every mechanism Excel exposes acts on the *active* window — none accepts a window argument.
+
+| Operation | Reaches |
+|---|---|
+| `UI_SetExcelUI Ribbon:=…` | The active window |
+| Snapshot restore | The active window, **not** the captured one ⚠️ |
+
+**Work around it** by capturing and restoring with the same window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each.
+
+Measured behaviour and the planned fix: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+---
+
+## 🪟 Title bar changed on the wrong window
+
+**Symptom** — a hide or show affected a different window than intended.
+
+`UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window. Activate the one you mean first.
+
+Snapshot restoration behaves differently and deliberately so: it targets the **captured** window regardless of which is active. If those two look inconsistent, that is the design — the apply path follows you, the restore path follows the snapshot.
+
+---
+
+## ⚠️ A `TitleBar` failure is reported on restore
+
+```text
+TitleBar | captured title-bar window is no longer open; no state was applied
+```
+
+**This is correct behaviour, not a defect.** The window whose frame was captured has closed, so there is nothing correct to restore to. The alternative — applying one window's captured frame to whichever window happens to be active — is the silent misdirection this reporting exists to replace.
+
+**Fix** — capture again from the window you intend to restore, or call `UI_ShowExcelUI`, which acts on the active window and needs no snapshot.
+
+> [!NOTE]
+> If you upgraded from v1.1.0 and started seeing this, nothing regressed. The previous build performed the wrong write and reported success.
 
 ---
 
@@ -44,6 +87,7 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 - Do other application-level elements respond? If so, the API path is fine.
 - Allow a short settle period after the call.
 - Run `Test_EXCEL_UI_RunCore` and read the Immediate Window.
+- Run `Test_EXCEL_UI_RunRibbonSdiProbe` to characterize the behaviour on your host.
 - In the demo, use **SYNC CHECKBOXES** to see what the module can actually read.
 
 > [!NOTE]
@@ -61,6 +105,7 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 
 - Test in both restored and maximized states.
 - Run `Test_EXCEL_UI_RunTitleBarOnly`.
+- With two workbooks open, run `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
 - Read [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
 
 ---
@@ -86,6 +131,8 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 | A captured window was closed | Reported and skipped — state is never applied to a replacement |
 | A window opened after capture | Left unchanged — nothing was captured for it |
 | An element was unreadable at capture | Left alone — restore never writes an uncaptured value |
+| The captured title-bar window was closed | Reported as a `TitleBar` failure — never redirected |
+| The Ribbon was captured with a different window active | ⚠️ Applied to the **active** window — the one known non-identity-safe element |
 
 Windows being **reordered** is *not* a cause. Restoration matches by retained object identity, not collection index. See [Snapshots](Snapshots).
 

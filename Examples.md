@@ -1,5 +1,7 @@
 # 💡 Examples
 
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+
 [![Level](https://img.shields.io/badge/from-basic_to_production-217346?style=flat-square)](#-1-lighter-shell)
 
 Practical patterns, roughly in order of increasing sophistication.
@@ -187,3 +189,68 @@ Then, on the generated `DEMO_UI` sheet:
 4. **CAPTURE STATE** / **RESET STATE** for the snapshot workflow
 
 See [Demo Workbook](Demo-Workbook).
+
+---
+
+## 🪟 Working with more than one window
+
+Under the Single Document Interface, the Ribbon and the title bar act on the **active** window. Applying a shell to several windows means visiting each.
+
+```vb
+Public Sub ApplyKioskShellToAllWindows()
+    Dim Original As Window
+    Dim W As Window
+
+    Set Original = ActiveWindow
+
+    'Window-level elements reach every window in one call
+    UI_SetExcelUI _
+        Headings:=UI_Hide, _
+        WorkbookTabs:=UI_Hide, _
+        Gridlines:=UI_Hide, _
+        TargetScope:=UI_TargetAllExcelWindows
+
+    'The Ribbon and title bar do not, so visit each window
+    For Each W In Application.Windows
+        W.Activate
+        UI_SetExcelUI Ribbon:=UI_Hide, TitleBar:=UI_Hide
+    Next W
+
+    Original.Activate
+End Sub
+```
+
+> [!IMPORTANT]
+> Capture and restore with the **same window active** if the Ribbon matters to you. Snapshot restoration returns the title bar to its captured window, but the Ribbon goes to whichever window is active at restore time. See [Snapshots](Snapshots).
+
+---
+
+## ✅ Verifying a restore actually worked
+
+Fire-and-forget calls log to the Immediate Window. When the outcome matters, take the failures as data:
+
+```vb
+Public Sub RestoreAndReport()
+    Dim OK As Boolean
+    Dim FailureCount As Long
+    Dim FailureList As Variant
+    Dim i As Long
+
+    OK = UI_ResetExcelUIToSnapshot_WithResult( _
+            FailureCount:=FailureCount, _
+            FailureList:=FailureList)
+
+    If OK Then Exit Sub
+
+    'FailureCount is authoritative; the list is best effort and may be shorter
+    Debug.Print "Restore reported " & CStr(FailureCount) & " failure(s)."
+
+    If IsArray(FailureList) Then
+        For i = LBound(FailureList) To UBound(FailureList)
+            Debug.Print "  " & FailureList(i)
+        Next i
+    End If
+End Sub
+```
+
+A `TitleBar` entry saying the captured window is no longer open is **expected** when that window has been closed — the component refuses to write the captured frame to a different window rather than doing it silently.

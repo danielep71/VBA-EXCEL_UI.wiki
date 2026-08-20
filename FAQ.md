@@ -30,13 +30,31 @@ Each element accepts `UI_Show`, `UI_Hide` or `UI_LeaveUnchanged`, so you change 
 
 No. Every public procedure, enum member, parameter order and default is preserved. Existing calls compile and behave identically. `TargetScope` was added as an optional trailing parameter specifically so positional callers stay valid.
 
-## What is new in v1.1.0?
+## What is new in v1.1.1?
 
-Window targeting (`UIWindowTargetScope`), structured snapshot results, identity-safe window restoration, owned-bit title-bar control, and the four-module architecture. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+A corrective release with **no public API change**. Title-bar snapshot restoration is now identity-safe across workbook windows, frame state is per window, a failed frame repaint is retried instead of reported as a false no-op, failure accumulation can no longer raise, there is a single release-certification runner with machine-readable evidence, Ribbon behaviour has been measured rather than assumed, and the repository has its first CI check. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+
+## What was new in v1.1.0?
+
+Window targeting (`UIWindowTargetScope`), structured snapshot results, identity-safe window restoration, owned-bit title-bar control, and the four-module architecture.
 
 ## Does targeting affect the Ribbon?
 
-No. Targeting applies only to Headings, Workbook Tabs and Gridlines. The Ribbon, Status Bar, Scroll Bars and Formula Bar are application-level; the Title Bar is main-window. See [Target Scopes](Target-Scopes).
+No — but not because the Ribbon is application-wide. Targeting applies only to Headings, Workbook Tabs and Gridlines. Status Bar, Scroll Bars and Formula Bar are genuinely application-level. The **Ribbon and the title bar are per workbook window**, but neither API accepts a window argument, so both act on whichever window is active. See [Target Scopes](Target-Scopes).
+
+## Is everything restored to the window it came from?
+
+Almost. Window-level elements and the title bar are identity-safe: the snapshot records which window each value came from and restores it there, reporting a failure if that window has closed.
+
+The **Ribbon is the exception**. Nothing Excel exposes for it accepts a window, so a restore applies the captured value to whichever window is active. Capture and restore with the same window active, or set the Ribbon explicitly per window. See [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+## How do I certify a build?
+
+```vb
+Test_EXCEL_UI_RunReleaseCertification
+```
+
+One runner, one verdict, plus a JSON document and text report written to `%TEMP%`. All four counters matter — `failed=0` alone is not a pass. See [Regression Tests](Regression-Tests).
 
 ## Do snapshots survive closing Excel?
 

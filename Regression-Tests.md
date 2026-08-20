@@ -1,7 +1,8 @@
 # ✅ Regression Tests
 
-[![Cases](https://img.shields.io/badge/cases-22-217346?style=flat-square)](#-case-inventory)
-[![Runners](https://img.shields.io/badge/runners-4-0969da?style=flat-square)](#-runners)
+[![Cases](https://img.shields.io/badge/cases-26-217346?style=flat-square)](#-case-inventory)
+[![Runners](https://img.shields.io/badge/runners-7-0969da?style=flat-square)](#-runners)
+[![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
 
 `test/M_EXCEL_UI_REGRESSION_TESTS.bas` — optional, not required by production code.
@@ -21,29 +22,67 @@ UI_ShowExcelUI
 
 ---
 
-## ▶️ Runners
+## 🏁 The release gate
 
-```vb
-Test_EXCEL_UI_RunCore              'everything except the title-bar pack
-Test_EXCEL_UI_RunTitleBarOnly      'the three title-bar cases
-Test_EXCEL_UI_RunSnapshotIdentity  'focused identity-safe restoration
-Test_EXCEL_UI_RunAll               'the complete pack
-```
-
-**Recommended order**
+One command certifies a build:
 
 ```text
 Debug → Compile VBAProject
-Test_EXCEL_UI_RunCore
-Test_EXCEL_UI_RunTitleBarOnly
-Test_EXCEL_UI_RunSnapshotIdentity
-Test_EXCEL_UI_RunAll
+Test_EXCEL_UI_RunReleaseCertification
 ```
 
-Then a manual `UI_HideExcelUI` / `UI_ShowExcelUI` recovery check and a capture / hide / reset check.
+```text
+RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
+  PASS  RegressionPack
+  PASS  SnapshotIdentity
+  PASS  TitleBarSdiIdentity
+```
+
+**All four numbers matter.** `failed=0` on its own is not a pass:
+
+| Counter | Answers |
+|---|---|
+| `units` | How many mandatory units ran |
+| `failed` | How many reported a failure |
+| `skipped` | Whether anything was silently omitted — **any skip makes the run `INCOMPLETE`** |
+| `cleanup` | Whether a snapshot, stray workbook or suppressed screen update was left behind |
+
+Completeness and correctness are separate axes on purpose. A run that skipped a mandatory unit is not a pass, whatever the assertions that did execute reported.
+
+The runner also:
+
+- **refuses to start** if a snapshot already exists, rather than degrading into a partial run;
+- holds the anchor window **by object reference**, so cleanup cannot be satisfied by a different window occupying the same index;
+- writes a JSON document and a text report to `%TEMP%`, naming your exact Excel build, bitness and operating system;
+- raises **after** writing evidence, so a failed run is still documented.
+
+> [!NOTE]
+> Evidence exists precisely so a green result can be attached to a release. Prose in the Immediate Window cannot be compared between hosts or checked by a workflow.
+
+---
+
+## ▶️ Runners
+
+```vb
+Test_EXCEL_UI_RunReleaseCertification  'the release gate — run this to certify
+Test_EXCEL_UI_RunAll                   'interactive, non-destructive
+Test_EXCEL_UI_RunCore                  'everything except the title-bar pack
+Test_EXCEL_UI_RunTitleBarOnly          'the four title-bar cases
+Test_EXCEL_UI_RunSnapshotIdentity      'focused identity-safe restoration
+Test_EXCEL_UI_RunTitleBarSdiIdentity   'two-window title-bar identity — destructive
+Test_EXCEL_UI_RunRibbonSdiProbe        'characterization only — asserts nothing
+```
+
+> [!IMPORTANT]
+> `Test_EXCEL_UI_RunAll` is **not** the release gate. It executes no multi-window case and produces no machine-readable evidence, so a green `RunAll` cannot distinguish a complete pass from a partial one. It remains the right runner while iterating.
+
+**While developing**, use the narrowest runner that covers your change, then certify before opening a pull request. Follow either with a manual `UI_HideExcelUI` / `UI_ShowExcelUI` recovery check and a capture / hide / reset check.
 
 > [!TIP]
 > Run `Test_EXCEL_UI_RunTitleBarOnly` first in a **fresh Excel session** when investigating title-bar behaviour, so the subsystem starts with no captured baseline.
+
+> [!WARNING]
+> `Test_EXCEL_UI_RunTitleBarSdiIdentity`, `Test_EXCEL_UI_RunRibbonSdiProbe` and the certification runner all **create and close temporary workbooks**. Save unsaved work first.
 
 ---
 
@@ -94,6 +133,25 @@ Then a manual `UI_HideExcelUI` / `UI_ShowExcelUI` recovery check and a capture /
 | `TST_Case_TitleBarRoundTrip` | Live hide/show against the real window |
 | `TST_Case_TitleBarOwnedBitPreservation` | Merge policy as pure arithmetic |
 | `TST_Case_TitleBarShowRecoversWithoutBaseline` | Cold-start recovery with no baseline |
+| `TST_Case_TitleBarFrameRefreshDebtRetried` | A failed repaint is recorded and retried, not short-circuited as a false no-op |
+
+### Multi-window identity 🆕
+
+Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
+
+| Case | Validates |
+|---|---|
+| `TST_Case_TitleBarSdiRestoreTargetsCapturedFrame` | Restore reaches the captured window **and leaves the active one untouched** |
+| `TST_Case_TitleBarCapturedFrameClosedIsReported` | A closed captured window is reported, never redirected |
+
+> [!NOTE]
+> The negative assertion is the one that discriminates. A case checking only that the captured frame was restored would have **passed against the defective build**, because that build wrote to whichever window was active — which is where such a check would have been looking.
+
+### Diagnostics
+
+| Case | Validates |
+|---|---|
+| `TST_Case_FailureAccumulatorDegradesSafely` | Failure accumulation degrades visibly instead of raising when the list cannot grow |
 
 ### Environment
 
@@ -133,15 +191,23 @@ Test_EXCEL_UI_RunTitleBarOnly @ FAIL | -2147216803: TitleBarShowRecovery.Show ex
 
 ## 🧰 Test seams
 
-Two `Public` members exist in the production modules solely for same-project regression access, kept out of the cross-project namespace by `Option Private Module`:
+Several `Public` members exist in the production modules solely for same-project regression access, kept out of the cross-project namespace by `Option Private Module`:
 
-| Seam | Used by |
-|---|---|
-| `UI_InternalMergeTitleBarStyleBits` | `TST_Case_TitleBarOwnedBitPreservation` |
-| `UI_InternalResetTitleBarBaseline` | `TST_Case_TitleBarShowRecoversWithoutBaseline` |
+| Seam | Used by | Exists because |
+|---|---|---|
+| `UI_InternalMergeTitleBarStyleBits` | `TST_Case_TitleBarOwnedBitPreservation` | The merge policy can be validated as arithmetic, with no host involved |
+| `UI_InternalResetTitleBarBaseline` | `TST_Case_TitleBarShowRecoversWithoutBaseline` | VBA offers no supported way to clear another module's private state |
+| `UI_InternalInjectFrameRefreshFailure` | `TST_Case_TitleBarFrameRefreshDebtRetried` | There is no supported way to make Windows fail `SetWindowPos` on demand |
+| `UI_InternalIsFrameRefreshPending` | `TST_Case_TitleBarFrameRefreshDebtRetried` | The refresh debt is invisible from outside the module |
+| `UI_InternalInjectFailureListGrowthFailure` | `TST_Case_FailureAccumulatorDegradesSafely` | An exhausted allocation cannot be produced on demand |
 
 > [!IMPORTANT]
-> Neither is part of the supported API. Production code must never call them — `UI_InternalResetTitleBarBaseline` in particular discards the frame the next show would restore.
+> None is part of the supported API. Production code must never call them — `UI_InternalResetTitleBarBaseline` in particular discards the frame the next show would restore.
+
+The injection seams are **one-shot and self-disarming**, so a test that forgets its own cleanup cannot leave the component permanently broken.
+
+> [!NOTE]
+> A recovery path that can be reasoned about but never executed is indistinguishable from one that was never written. That is the case for every seam here — and why each has a caller.
 
 ---
 
@@ -156,4 +222,11 @@ To check one:
 3. Restore the fix.
 4. Run again — the case must pass.
 
-This is not theoretical: `TST_Case_TitleBarShowRecoversWithoutBaseline` originally passed with its fix reverted, because an earlier case in the same pack captured a baseline first. The seam described above exists to make it deterministic.
+This is not theoretical, and it has happened twice.
+
+`TST_Case_TitleBarShowRecoversWithoutBaseline` originally passed with its fix reverted, because an earlier case in the same pack captured a baseline first. The reset seam exists to make it deterministic.
+
+More recently, `Test_EXCEL_UI_RunSnapshotIdentity` began failing on a **correct** second failure: closing the captured window destroyed both its window identity and its title-bar frame. `Test_EXCEL_UI_RunAll` had stayed green throughout — the certification runner caught it on its first execution.
+
+> [!TIP]
+> When a case fails for a reason that turns out to be correct behaviour, fix the **case**, not the component. Anchoring it to something that survives the scenario keeps it testing one thing.

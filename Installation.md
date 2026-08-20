@@ -5,7 +5,7 @@
 [![Dependencies](https://img.shields.io/badge/External_Dependencies-none-2ea44f?style=flat-square)](#no-external-dependencies)
 
 > [!IMPORTANT]
-> **v1.1.0 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
+> **v1.1.1 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
 
 ---
 
@@ -70,6 +70,19 @@ Debug.Print UI_HasExcelUIStateSnapshot   'expect False
 UI_ShowExcelUI                           'expect no error
 ```
 
+5. With the optional test module imported, certify the installation:
+
+```vb
+Test_EXCEL_UI_RunReleaseCertification
+```
+
+```text
+RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
+```
+
+> [!WARNING]
+> The certification runner creates and closes temporary workbooks and toggles every managed element. Save unsaved work first, and run it in a controlled Excel instance.
+
 ---
 
 ## ⬆️ Upgrading from v1.0.1
@@ -81,7 +94,22 @@ The single-module installation must be **replaced**, not supplemented:
 3. Recompile.
 
 > [!NOTE]
-> No caller code changes. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved. Existing calls compile and behave identically.
+> No caller code changes. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.1. Existing calls compile and behave identically.
+
+---
+
+## ⬆️ Upgrading from v1.1.0
+
+Replace **all four** `src/` modules together and recompile. The public API is unchanged, but the boundaries between the modules changed at v1.1.0 and a project holding a mixture of versions will not compile.
+
+Two behaviours become newly observable:
+
+| Change | What you may see |
+|---|---|
+| Identity-safe title bar | A `TitleBar` failure where the previous build silently wrote to whichever window was active |
+| Best-effort failure list | `FailureList` may hold fewer entries than `FailureCount` under memory pressure, marked by a `Diagnostics` entry |
+
+Neither requires a code change. Both are described in the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 ---
 
@@ -107,6 +135,8 @@ Option Private Module
 | *Expected module name differs* | Renamed file | The `Attribute VB_Name` line wins; keep filenames matching |
 | *Compile error on `LongPtr`* | Pre-VBA7 host | Supported via conditional compilation; check the host is Excel for Windows |
 | Excel UI left hidden after an interrupted test | Project reset mid-run | Run `UI_ShowExcelUI` |
+| Certification refuses to start | A snapshot already exists | `UI_ClearExcelUIStateSnapshot`, then retry |
+| `TitleBar` failure on restore | The captured window has closed | Expected — capture again, or use `UI_ShowExcelUI` |
 
 ---
 
