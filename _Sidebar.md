@@ -51,13 +51,21 @@ UIVisibility
 UIWindowTargetScope
 ```
 
-### ✅ Test runners
+### ✅ Release gate
 
 ```vb
+Test_EXCEL_UI_RunReleaseCertification
+```
+
+### 🔬 Focused runners
+
+```vb
+Test_EXCEL_UI_RunAll
 Test_EXCEL_UI_RunCore
 Test_EXCEL_UI_RunTitleBarOnly
 Test_EXCEL_UI_RunSnapshotIdentity
-Test_EXCEL_UI_RunAll
+Test_EXCEL_UI_RunTitleBarSdiIdentity
+Test_EXCEL_UI_RunRibbonSdiProbe
 ```
 
 ---
@@ -71,4 +79,5 @@ UI_ShowExcelUI
 ---
 
 - [📄 Changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+- [🔬 Ribbon SDI behaviour](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md)
 - [⬇️ Releases](https://github.com/danielep71/VBA-EXCEL_UI/releases)

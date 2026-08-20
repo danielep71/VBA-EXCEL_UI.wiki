@@ -2,6 +2,7 @@
 
 [![Identity](https://img.shields.io/badge/matching-object_identity-217346?style=flat-square)](#-identity-model)
 [![Storage](https://img.shields.io/badge/storage-in--memory_only-d97706?style=flat-square)](#%EF%B8%8F-lifetime)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 A snapshot records the current managed UI so it can be given back later — the interface the user actually had, rather than a generic show-everything state.
 
@@ -57,6 +58,63 @@ WindowIdentity [Book1 :: Book1] | captured window is no longer open or usable; n
 
 ---
 
+## 🪟 The title bar has its own identity
+
+The title bar is not a `Window` property. It lives on the **top-level operating system window**, and under the Single Document Interface each workbook window has one of its own. `Application.Hwnd` reports whichever is active when it is read.
+
+A snapshot storing only a Boolean and re-reading `Application.Hwnd` on restore would therefore apply one window's captured frame to another — and report success. The frame is consequently captured **with its identity**:
+
+| Retained | Purpose |
+|---|---|
+| `Hwnd` | Addresses the frame — the only thing that can be written through |
+| `Window` | Proves the frame is still the one captured |
+| Label | Diagnostics only, never used for matching |
+
+> [!IMPORTANT]
+> **Neither is sufficient alone.** Windows may reuse a handle value once its window is destroyed, so a handle that passes `IsWindow` does not prove identity. A `Window` object cannot be recycled that way — but Excel exposes no handle on a `Window`, so it cannot be written through. The pair can only be formed at the instant of capture, while both are known to describe the same window.
+
+Restore requires both to still hold. Either check failing is reported as a `TitleBar` failure and **nothing is written**:
+
+```text
+TitleBar | captured title-bar window is no longer open; no state was applied
+```
+
+There is deliberately no path on which verification fails and a write still proceeds.
+
+> [!NOTE]
+> When Excel exposed no active `Window` at capture time — with no workbook window open, for instance — the handle is retained alone and the weaker guarantee is documented rather than assumed away.
+
+---
+
+## 🎀 The Ribbon is the exception
+
+One managed element is **not** identity-safe, and it is worth knowing before you rely on a snapshot.
+
+Ribbon visibility is per workbook window, but every mechanism Excel exposes acts on the **active** window and none accepts a window argument:
+
+```text
+CommandBars("Ribbon").Visible                     no window argument
+ExecuteExcel4Macro("Show.TOOLBAR(""Ribbon"",…)")  no window argument
+```
+
+So a snapshot captured while window A was active, restored while window B is active, applies A's captured Ribbon value to **B**:
+
+```text
+captured from  A  (Ribbon visible)
+restored to    B  (active at restore time)
+A              still hidden, never restored
+result         success
+```
+
+> [!WARNING]
+> This is a known limitation with a documented fix pending, not an oversight. Reaching the captured window would require *activating* it — a visible side effect capable of firing `Workbook_WindowActivate` in caller code — so it is deferred rather than introduced in a patch release.
+>
+> Measurements and reasoning: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+**Working around it:** capture and restore with the same window active, or restore the Ribbon explicitly per window with `UI_SetExcelUI Ribbon:=…` after activating each.
+
+---
+
 ## 🧩 Per-element `Known` flags
 
 Every captured element carries a flag recording whether its value was actually readable:
@@ -90,7 +148,7 @@ Snapshot state lives in **module memory only**. It is lost when:
 
 ### Retained window references
 
-A snapshot holds a live `Window` reference per captured window. That retention is what makes identity matching possible — and it creates an ownership obligation.
+A snapshot holds a live `Window` reference per captured window, **plus one more** for the captured title-bar frame. That retention is what makes identity matching possible — and it creates an ownership obligation.
 
 Those references are released only by:
 

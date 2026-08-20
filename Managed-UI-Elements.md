@@ -1,40 +1,48 @@
 # 🎚️ Managed UI Elements
 
 [![Elements](https://img.shields.io/badge/managed_elements-8-217346?style=flat-square)](#-at-a-glance)
-[![Scopes](https://img.shields.io/badge/scope_categories-3-0969da?style=flat-square)](#-at-a-glance)
+[![Scopes](https://img.shields.io/badge/scope_categories-3-0969da?style=flat-square)](#-three-scopes-not-two)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
-Eight elements across three scope categories. The distinction matters, because Excel does not expose them all at the same level.
+Eight elements, three scope categories, and one distinction that is easy to get wrong.
 
 ---
 
 ## 📊 At a glance
 
-| Element | Category | Mechanism | Targetable | Reliability |
-|---|---|---|:---:|---|
-| 🎀 Ribbon | Application | `ExecuteExcel4Macro` | — | ⚠️ Best effort |
-| 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | ✅ Object model |
-| ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | ✅ Object model |
-| ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | ✅ Object model |
-| 🔢 Headings | Window | `Window.DisplayHeadings` | ✅ | ✅ Object model |
-| 📑 Workbook Tabs | Window | `Window.DisplayWorkbookTabs` | ✅ | ✅ Object model |
-| ▦ Gridlines | Window | `Window.DisplayGridlines` | ✅ | ✅ Object model |
-| 🪟 Title Bar | Main window | WinAPI on `Application.Hwnd` | — | ⚠️ Best effort |
+| Element | Scope | Mechanism | `TargetScope` | Identity-safe restore | Reliability |
+|---|---|---|:---:|:---:|---|
+| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ❌ | ⚠️ Best effort |
+| 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | n/a | ✅ Object model |
+| ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | n/a | ✅ Object model |
+| ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | n/a | ✅ Object model |
+| 🔢 Headings | Window | `Window.DisplayHeadings` | ✅ | ✅ | ✅ Object model |
+| 📑 Workbook Tabs | Window | `Window.DisplayWorkbookTabs` | ✅ | ✅ | ✅ Object model |
+| ▦ Gridlines | Window | `Window.DisplayGridlines` | ✅ | ✅ | ✅ Object model |
+| 🪟 Title Bar | **Active window** | WinAPI on the captured handle | — | ✅ | ⚠️ Best effort |
+
+---
+
+## 🧭 Three scopes, not two
+
+It is tempting to read this table as *application-level* versus *window-level*. That reading is wrong, and it is wrong in the direction that causes bugs.
+
+```text
+Application            one state for the whole Excel process
+Active window          per window, but no API accepts a window argument
+Window (targetable)    per window, and TargetScope selects which
+```
+
+The middle row is the one that surprises people. Modern Excel uses the **Single Document Interface**: each workbook window is a separate top-level OS window with its own Ribbon and its own frame. Neither the Ribbon API nor the title-bar API takes a window parameter, so both act on **whichever window is active at the moment of the call** — which looks application-level from the outside and is not.
+
+> [!IMPORTANT]
+> `TargetScope` does not apply to the Ribbon or the title bar, but that is **not** because they are application-wide. It is because Excel exposes no way to address a specific window for either one. See [Target Scopes](Target-Scopes).
 
 ---
 
 ## 🖥️ Application-level
 
-Affect the **current Excel instance**, not one workbook. Window targeting does not apply.
-
-### 🎀 Ribbon
-
-The only application-level element without a plain Boolean property.
-
-- **Write** — `Show.TOOLBAR("Ribbon", True/False)` via `Application.ExecuteExcel4Macro`
-- **Read** — `Application.CommandBars("Ribbon").Visible`, falling back to `Get.ToolBar(7, "Ribbon")`
-
-> [!NOTE]
-> A failed Ribbon **read** is not a failure of the operation. It only disables no-op suppression; the write is still attempted. Ribbon control depends on legacy macro support in the host and is documented as best effort throughout.
+Genuinely one state for the Excel process. Window targeting does not apply, and there is nothing per-window to be safe about.
 
 ### 📊 Status Bar · ↕️ Scroll Bars · ƒ Formula Bar
 
@@ -42,9 +50,43 @@ Straightforward `Application.Display…` properties, written through the shared 
 
 ---
 
-## 🪟 Window-level
+## 🪟 Active-window elements
 
-Applied per Excel window. **These three respond to [target scopes](Target-Scopes).**
+### 🎀 Ribbon
+
+The only element without a plain Boolean property.
+
+- **Write** — `Show.TOOLBAR("Ribbon", True/False)` via `Application.ExecuteExcel4Macro`
+- **Read** — `Application.CommandBars("Ribbon").Visible`, falling back to `Get.ToolBar(7, "Ribbon")`
+
+> [!NOTE]
+> A failed Ribbon **read** is not a failure of the operation. It only disables no-op suppression; the write is still attempted. Ribbon control depends on legacy macro support in the host and is documented as best effort throughout.
+
+**Measured behaviour.** Hiding the Ribbon while window A is active leaves A hidden and **B visible**. Showing it while B is active leaves B visible and A still hidden. A window created *after* a hide inherits the hidden state.
+
+> [!WARNING]
+> **Ribbon restoration is not identity-safe.** A snapshot captured while window A was active, then restored while window B is active, applies A's captured Ribbon value to **B** — and reports success. A is left unrestored.
+>
+> This is a known limitation, not an oversight. Reaching the captured window would require *activating* it, which is a visible side effect capable of firing `Workbook_WindowActivate` in caller code, so the fix is deferred to v1.2.0. Full measurements and reasoning: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+### 🪟 Title Bar
+
+Excel exposes no object-model switch, so this uses WinAPI on the top-level window handle.
+
+The module claims exactly five `GWL_STYLE` bits — `WS_CAPTION`, `WS_SYSMENU`, `WS_THICKFRAME`, `WS_MINIMIZEBOX`, `WS_MAXIMIZEBOX` — and **merges only those into the current style**.
+
+> [!WARNING]
+> It does **not** restore a whole previously captured style value. Doing so would overwrite unrelated style changes made later by Excel or another component. Every unrelated bit is preserved exactly.
+
+Unlike the Ribbon, the title bar **is** identity-safe on restore. `SetWindowLong` accepts an explicit handle, so a snapshot records the window a value was read from and writes back to that same window. If it has closed, restoration reports a failure naming it rather than writing elsewhere.
+
+Frame state is held **per window**, so operating on one workbook window never discards the baseline captured for another.
+
+Full detail in **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
+
+---
+
+## 🎯 Targetable window elements
 
 ### 🔢 Headings · 📑 Workbook Tabs · ▦ Gridlines
 
@@ -65,35 +107,25 @@ Each window has its own error boundary: one unusable window is recorded and skip
 
 ---
 
-## 🖼️ Window frame
-
-### 🪟 Title Bar
-
-Excel exposes no object-model switch, so this uses WinAPI against `Application.Hwnd`.
-
-The module claims exactly five `GWL_STYLE` bits — `WS_CAPTION`, `WS_SYSMENU`, `WS_THICKFRAME`, `WS_MINIMIZEBOX`, `WS_MAXIMIZEBOX` — and **merges only those into the current style**.
-
-> [!WARNING]
-> It does **not** restore a whole previously captured style value. Doing so would overwrite unrelated style changes made later by Excel or another component. Every unrelated bit is preserved exactly.
-
-Full detail in **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
-
----
-
 ## 🧭 Diagnosing by scope
 
 When something behaves unexpectedly, the scope category usually points at the cause:
 
-| Symptom scope | Look at |
+| Symptom | Look at |
 |---|---|
-| Whole Excel instance affected | Application-level property, or the Ribbon's Excel 4 path |
+| Whole Excel instance affected | Application-level property |
 | Some windows changed, others not | Target scope, or a per-window failure entry |
+| Ribbon changed on the wrong window | Expected — the Ribbon follows the active window |
+| Ribbon not restored after a window switch | The known Ribbon limitation above |
+| Title bar changed on the wrong window | `UI_SetExcelUI` acts on the active window; restore does not |
+| `TitleBar` failure reported on restore | The captured window has closed — correct behaviour |
 | Frame looks wrong | WinAPI path, window state, desktop composition |
 
 Failure entries name the element and, for window-level work, the window:
 
 ```text
 Headings [Book1 :: Book1] | <reason>
+TitleBar | captured title-bar window is no longer open; no state was applied
 ```
 
 ---

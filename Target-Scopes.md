@@ -1,7 +1,8 @@
 # 🎯 Target Scopes
 
-[![New](https://img.shields.io/badge/new_in-v1.1.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Added](https://img.shields.io/badge/added_in-v1.1.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 [![Default](https://img.shields.io/badge/default-all_windows-0969da?style=flat-square)](#-the-three-scopes)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Window targeting lets you apply window-level changes to a subset of Excel windows instead of all of them.
 
@@ -28,7 +29,7 @@ End Enum
 
 ---
 
-## ⚠️ What targeting does *not* affect
+## ⚠️ What targeting does *not* reach
 
 Targeting is **window-level only**. These three elements respond to it:
 
@@ -36,18 +37,34 @@ Targeting is **window-level only**. These three elements respond to it:
 - 📑 Workbook Tabs
 - ▦ Gridlines
 
-These five do **not**, and keep their existing scope:
+These five do **not** — but for two quite different reasons, and the difference matters.
 
-| Element | Scope | Why |
-|---|---|---|
-| 🎀 Ribbon | Application | One Ribbon per Excel instance |
-| 📊 Status Bar | Application | `Application.DisplayStatusBar` is instance-wide |
-| ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` is instance-wide |
-| ƒ Formula Bar | Application | `Application.DisplayFormulaBar` is instance-wide |
-| 🪟 Title Bar | Main window | One frame, on `Application.Hwnd` |
+### Genuinely application-level
+
+| Element | Why targeting is meaningless |
+|---|---|
+| 📊 Status Bar | `Application.DisplayStatusBar` is instance-wide |
+| ↕️ Scroll Bars | `Application.DisplayScrollBars` is instance-wide |
+| ƒ Formula Bar | `Application.DisplayFormulaBar` is instance-wide |
+
+One state exists. There is nothing to select between.
+
+### Per-window, but unaddressable
+
+| Element | Why targeting cannot be applied |
+|---|---|
+| 🎀 Ribbon | Per workbook window, but no Ribbon API accepts a window argument |
+| 🪟 Title Bar | Per workbook window, and the API *does* accept a handle — but the caller has no way to name a window through `TargetScope` |
 
 > [!IMPORTANT]
-> Passing `TargetScope:=UI_TargetActiveWindow` alongside `Ribbon:=UI_Hide` still hides the Ribbon for the whole instance. The scope silently does not apply to it — this is by design, not a defect.
+> These two are **not** application-wide. Modern Excel uses the Single Document Interface, in which every workbook window has its own Ribbon and its own frame. Both act on **whichever window is active** when the call is made.
+>
+> Passing `TargetScope:=UI_TargetActiveWindow` alongside `Ribbon:=UI_Hide` therefore does not extend the Ribbon change to other windows, and passing `UI_TargetAllExcelWindows` does not apply it to all of them. The scope silently does not apply to the Ribbon at all — the active window is what changes, either way.
+
+**Measured, not assumed.** Hiding the Ribbon with window A active leaves A hidden and B visible; showing it with B active leaves A still hidden. See [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+> [!TIP]
+> To give several windows the same Ribbon or title-bar state, activate each in turn and call `UI_SetExcelUI` for each. There is no shortcut, because Excel provides none.
 
 ---
 
@@ -108,4 +125,4 @@ This mirrors the tri-state validation policy: an invalid value is reported, not 
 | `TST_Case_TargetScope_ActiveWorkbookWindows` | Only that workbook's windows changed |
 | `TST_Case_TargetScope_InvalidValue` | Invalid scope reported while application-level work continued |
 
-All three run under `Test_EXCEL_UI_RunCore` and `Test_EXCEL_UI_RunAll`.
+All three run under `Test_EXCEL_UI_RunCore`, `Test_EXCEL_UI_RunAll` and `Test_EXCEL_UI_RunReleaseCertification`. See [Regression Tests](Regression-Tests).
