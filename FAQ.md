@@ -1,5 +1,7 @@
 # ❓ FAQ
 
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+
 ---
 
 ## What is this, in one sentence?
@@ -30,7 +32,13 @@ Each element accepts `UI_Show`, `UI_Hide` or `UI_LeaveUnchanged`, so you change 
 
 No. Every public procedure, enum member, parameter order and default is preserved. Existing calls compile and behave identically. `TargetScope` was added as an optional trailing parameter specifically so positional callers stay valid.
 
-## What is new in v1.1.1?
+## What is new in v1.1.2?
+
+A correctness release with **no public API change**. Frame state is no longer reused on a window handle alone, since Windows reissues handles once a window closes; a failed release certification now reaches its caller instead of returning silently; cleanup is judged against the state the run started from; a runtime-error diagnostic no longer loses the error it was describing; the house-style formatter no longer rewrites text inside string literals; and two title-bar cases that had never run under the release gate now do. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+
+One behaviour is newly observable: while the component holds a frame hidden, a change made by Excel or another add-in discards the stored baseline, so a later show adopts the live frame rather than restoring the captured one.
+
+## What was new in v1.1.1?
 
 A corrective release with **no public API change**. Title-bar snapshot restoration is now identity-safe across workbook windows, frame state is per window, a failed frame repaint is retried instead of reported as a false no-op, failure accumulation can no longer raise, there is a single release-certification runner with machine-readable evidence, Ribbon behaviour has been measured rather than assumed, and the repository has its first CI check. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 

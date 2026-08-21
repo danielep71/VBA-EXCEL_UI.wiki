@@ -1,7 +1,7 @@
 # 🧯 Troubleshooting
 
 [![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 ---
 
@@ -73,6 +73,21 @@ TitleBar | captured title-bar window is no longer open; no state was applied
 
 > [!NOTE]
 > If you upgraded from v1.1.0 and started seeing this, nothing regressed. The previous build performed the wrong write and reported success.
+
+---
+
+## 🪟 A show did not restore the frame I captured
+
+**Symptoms** — you hid the title bar, something else changed the window frame, and your next `UI_ShowExcelUI` left that change in place instead of restoring the frame as it was before your hide.
+
+**This is correct behaviour in v1.1.2, not a defect.** Frame state is keyed by window handle, and Windows reissues a handle once the window holding it has closed. An entry that claims the frame is therefore checked against the live window before it is reused. When the owned bits no longer match what the component wrote, the entry cannot be shown to describe *this* window — it is discarded and the live frame adopted.
+
+The component cannot distinguish "another add-in changed my window" from "this handle now names a different window". Applying a stale baseline to an unrelated window is the worse of the two failures, so it does neither.
+
+**Fix** — if you need the pre-hide frame back exactly, capture a snapshot before hiding and restore it, rather than relying on the internal baseline. `UI_ShowExcelUI` guarantees the title bar is visible, not that it is byte-identical to what you had.
+
+> [!NOTE]
+> Upgrading from v1.1.1 and seeing this for the first time is expected. The previous build re-applied its stored baseline over whatever the window actually carried. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
 
 ---
 

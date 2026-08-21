@@ -1,9 +1,10 @@
 # ✅ Regression Tests
 
-[![Cases](https://img.shields.io/badge/cases-26-217346?style=flat-square)](#-case-inventory)
-[![Runners](https://img.shields.io/badge/runners-7-0969da?style=flat-square)](#-runners)
+[![Cases](https://img.shields.io/badge/cases-28-217346?style=flat-square)](#-case-inventory)
+[![Runners](https://img.shields.io/badge/runners-8-0969da?style=flat-square)](#-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 `test/M_EXCEL_UI_REGRESSION_TESTS.bas` — optional, not required by production code.
 
@@ -49,6 +50,9 @@ RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
 
 Completeness and correctness are separate axes on purpose. A run that skipped a mandatory unit is not a pass, whatever the assertions that did execute reported.
 
+> [!WARNING]
+> **None of the four counters says which cases ran.** Until v1.1.2 two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so this same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1. The case names printed in the log are the only record of what actually executed. Read them.
+
 The runner also:
 
 - **refuses to start** if a snapshot already exists, rather than degrading into a partial run;
@@ -67,10 +71,11 @@ The runner also:
 Test_EXCEL_UI_RunReleaseCertification  'the release gate — run this to certify
 Test_EXCEL_UI_RunAll                   'interactive, non-destructive
 Test_EXCEL_UI_RunCore                  'everything except the title-bar pack
-Test_EXCEL_UI_RunTitleBarOnly          'the four title-bar cases
+Test_EXCEL_UI_RunTitleBarOnly          'the five title-bar cases
 Test_EXCEL_UI_RunSnapshotIdentity      'focused identity-safe restoration
 Test_EXCEL_UI_RunTitleBarSdiIdentity   'two-window title-bar identity — destructive
 Test_EXCEL_UI_RunRibbonSdiProbe        'characterization only — asserts nothing
+Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches its caller
 ```
 
 > [!IMPORTANT]
@@ -134,6 +139,7 @@ Test_EXCEL_UI_RunRibbonSdiProbe        'characterization only — asserts nothin
 | `TST_Case_TitleBarOwnedBitPreservation` | Merge policy as pure arithmetic |
 | `TST_Case_TitleBarShowRecoversWithoutBaseline` | Cold-start recovery with no baseline |
 | `TST_Case_TitleBarFrameRefreshDebtRetried` | A failed repaint is recorded and retried, not short-circuited as a false no-op |
+| `TST_Case_TitleBarStaleFrameEntryNotReused` | A frame entry that cannot be proved to describe the live window is discarded, not applied |
 
 ### Multi-window identity 🆕
 
@@ -152,6 +158,7 @@ Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
 | Case | Validates |
 |---|---|
 | `TST_Case_FailureAccumulatorDegradesSafely` | Failure accumulation degrades visibly instead of raising when the list cannot grow |
+| `TST_Case_CertificationCleanupUsesBaseline` | Cleanup is judged against the state the run started from, and a real change is still reported |
 
 ### Environment
 
@@ -222,11 +229,16 @@ To check one:
 3. Restore the fix.
 4. Run again — the case must pass.
 
-This is not theoretical, and it has happened twice.
+This is not theoretical, and it has happened three times.
 
 `TST_Case_TitleBarShowRecoversWithoutBaseline` originally passed with its fix reverted, because an earlier case in the same pack captured a baseline first. The reset seam exists to make it deterministic.
 
 More recently, `Test_EXCEL_UI_RunSnapshotIdentity` began failing on a **correct** second failure: closing the captured window destroyed both its window identity and its title-bar frame. `Test_EXCEL_UI_RunAll` had stayed green throughout — the certification runner caught it on its first execution.
 
+Third, and differently: a case can be correct, discriminating, and never run. `TST_Case_TitleBarFrameRefreshDebtRetried` and `TST_Case_TitleBarStaleFrameEntryNotReused` were registered only in the title-bar-only pack, so the release gate certified two releases without either. Reverting the fix and watching the case fail proves the case works; it does not prove the gate reaches it.
+
 > [!TIP]
 > When a case fails for a reason that turns out to be correct behaviour, fix the **case**, not the component. Anchoring it to something that survives the scenario keeps it testing one thing.
+
+> [!IMPORTANT]
+> After adding a case, check it appears in the **certification** output, not only in the pack you wrote it for. `TST_RunRegressionPack` is the body of the `RegressionPack` unit; a case reachable only from another runner is invisible to the gate.

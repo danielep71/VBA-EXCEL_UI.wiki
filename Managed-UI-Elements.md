@@ -2,7 +2,7 @@
 
 [![Elements](https://img.shields.io/badge/managed_elements-8-217346?style=flat-square)](#-at-a-glance)
 [![Scopes](https://img.shields.io/badge/scope_categories-3-0969da?style=flat-square)](#-three-scopes-not-two)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Eight elements, three scope categories, and one distinction that is easy to get wrong.
 

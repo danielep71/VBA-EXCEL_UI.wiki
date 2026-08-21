@@ -9,7 +9,7 @@
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=for-the-badge)](Installation)
 [![API](https://img.shields.io/badge/API-Backward_Compatible-6f42c1?style=for-the-badge)](Core-API)
 
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 [![License](https://img.shields.io/github/license/danielep71/VBA-EXCEL_UI?style=flat-square&color=2ea44f)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/LICENSE)
 [![Issues](https://img.shields.io/github/issues/danielep71/VBA-EXCEL_UI?style=flat-square&color=d73a49)](https://github.com/danielep71/VBA-EXCEL_UI/issues)
 
@@ -22,7 +22,7 @@
 **VBA Excel UI** centralizes visibility control for the Excel shell behind one documented, fail-soft API — so a workbook can behave like a guided application instead of a spreadsheet with scattered `Application.Display…` calls.
 
 > [!IMPORTANT]
-> This wiki documents **v1.1.1**, which uses a **four-module production package**. Importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
+> This wiki documents **v1.1.2**, which uses a **four-module production package**. Importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
 
 ---
 
@@ -71,7 +71,25 @@ See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
 ---
 
-## ✨ What's new in v1.1.1
+## ✨ What's new in v1.1.2
+
+A **correctness release**. The public API is unchanged. Every item was a mechanism that reported success, or the wrong failure, over work it had not done.
+
+| Change | Summary |
+|---|---|
+| 🗝️ **Frame entries must prove themselves** | A window handle is not an identity. Windows reissues handles, so an entry claiming the frame is now checked against the live window before it is reused, and discarded when it cannot be proved. |
+| 🧾 **A failed certification raises** | The handler read `Err` after calling a logging routine that cleared it, so a failed run returned silently while its log line said FAIL. |
+| 🧹 **Cleanup compares, not asserts** | Cleanup required `ScreenUpdating = True` rather than the value the run started from, so a run started inside a quiet scope reported a leak that did not exist. |
+| 🔍 **Diagnostics keep their error** | `Demo_GetRuntimeErrorText` read `Err` after suppressing errors and described nothing. |
+| 🧰 **The formatter leaves literals alone** | `tools/reformat.py` rewrote text inside string literals, changing what a module printed rather than how it was laid out. It now ships with its own fixtures, run by CI. |
+| 🎯 **The gate reaches every case** | Two title-bar cases were registered only in the title-bar-only pack and had never run under release certification. |
+
+> [!IMPORTANT]
+> One behaviour is newly *observable*. While the component holds a frame hidden, a frame change made by Excel or another add-in now discards the stored baseline rather than being overridden by it: the next show adopts the live frame instead of restoring the one captured before the hide. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
+
+---
+
+## 📦 What was new in v1.1.1
 
 A **corrective release**. The public API is unchanged — no procedure, enum or parameter added, removed or renamed, and no call site needs editing.
 
@@ -140,7 +158,8 @@ VBA-EXCEL_UI/
 │  └─ public_api_manifest.txt    versioned public surface
 ├─ docs/
 │  ├─ RIBBON_SDI_BEHAVIOR.md     measured Ribbon behaviour
-│  └─ INDEPENDENT_CODE_REVIEW_V1.1.0_2026-08-19.md
+│  ├─ INDEPENDENT_CODE_REVIEW_V1.1.0_2026-08-19.md
+│  └─ INDEPENDENT_CODE_REVIEW_V1.1.1_2026-08-20.md
 ├─ CHANGELOG.md
 ├─ INSTALLATION.md
 └─ README.md

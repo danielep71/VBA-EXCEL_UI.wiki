@@ -3,9 +3,10 @@
 [![Modules](https://img.shields.io/badge/Required_Modules-4-c2185b?style=flat-square)](#required-production-modules)
 [![Optional](https://img.shields.io/badge/Optional-demo_%2B_tests-6f42c1?style=flat-square)](#optional-modules)
 [![Dependencies](https://img.shields.io/badge/External_Dependencies-none-2ea44f?style=flat-square)](#no-external-dependencies)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
-> **v1.1.1 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
+> **v1.1.2 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
 
 ---
 
@@ -94,7 +95,21 @@ The single-module installation must be **replaced**, not supplemented:
 3. Recompile.
 
 > [!NOTE]
-> No caller code changes. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.1. Existing calls compile and behave identically.
+> No caller code changes. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.2. Existing calls compile and behave identically.
+
+---
+
+## ⬆️ Upgrading from v1.1.1
+
+Replace **all four** `src/` modules together and recompile. The public API is unchanged and no call site needs editing.
+
+One behaviour becomes newly observable:
+
+| Change | What you may see |
+|---|---|
+| Provable frame state | While the component holds a frame hidden, a frame change made by Excel or another add-in discards the stored baseline. A later show adopts the live frame rather than restoring the one captured before the hide. |
+
+From inside the component that case cannot be told apart from a window handle Windows has issued to a different window, and applying a stale baseline to an unrelated window is the worse failure. Described in the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 ---
 

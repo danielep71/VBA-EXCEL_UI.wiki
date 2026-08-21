@@ -2,7 +2,7 @@
 
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=flat-square)](Installation)
 [![Graph](https://img.shields.io/badge/dependency_graph-acyclic-2ea44f?style=flat-square)](#-dependency-graph)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 v1.1.0 decomposed the original single-module implementation into four cohesive modules, keeping `M_EXCEL_UI` as the public facade.
 
@@ -137,4 +137,4 @@ The second exists because a regression case cannot otherwise reach the cold-star
 
 All modules follow one house style: 79-column banner rules, structured procedure headers with `PURPOSE` / `WHY THIS EXISTS` / `INPUTS` / `RETURNS` / `BEHAVIOR` / `ERROR POLICY` / `DEPENDENCIES` / `CALLED FROM`, two-level indentation, and aligned declaration blocks with per-variable purpose comments.
 
-`tools/reformat.py` applies the mechanical parts deterministically.
+`tools/reformat.py` applies the mechanical parts deterministically. It never alters text inside a string literal — a literal is data the module evaluates at run time, so rewriting one changes behaviour rather than layout, and the change hides in a diff the reader is scanning for whitespace. `--selftest` holds fixtures for that rule, and `check_repo.py` runs them on every pull request.

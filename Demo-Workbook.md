@@ -3,6 +3,7 @@
 [![Modules](https://img.shields.io/badge/Import-6_modules-c2185b?style=flat-square)](#-quick-start)
 [![Sheet](https://img.shields.io/badge/Sheet-DEMO__UI-217346?style=flat-square)](#%EF%B8%8F-destructive-rebuild)
 [![Distribution](https://img.shields.io/badge/Workbook-Release_asset-6f42c1?style=flat-square)](#-where-the-workbook-lives)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 A clickable worksheet showcase for the core API, built by `M_EXCEL_UI_DEMO.bas` with helpers from `M_DEMO_BUILDER.bas`.
 

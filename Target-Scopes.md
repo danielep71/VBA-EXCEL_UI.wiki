@@ -2,7 +2,7 @@
 
 [![Added](https://img.shields.io/badge/added_in-v1.1.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 [![Default](https://img.shields.io/badge/default-all_windows-0969da?style=flat-square)](#-the-three-scopes)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Window targeting lets you apply window-level changes to a subset of Excel windows instead of all of them.
 

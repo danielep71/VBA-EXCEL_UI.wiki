@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Windows-only-0078D6?style=flat-square&logo=windows&logoColor=white)](#-platform)
 [![Effort](https://img.shields.io/badge/behaviour-best_effort-d97706?style=flat-square)](#%EF%B8%8F-why-best-effort-matters-here)
 [![Owned bits](https://img.shields.io/badge/owned_mask-%26HCF0000-6f42c1?style=flat-square)](#-ownership-model)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 The most operating-system-sensitive part of the project, isolated in `M_EXCEL_UI_TITLEBAR`.
 
@@ -88,8 +88,20 @@ Frame state is keyed by handle, not held once for the process:
 | `HasBaseline` | Whether a baseline has ever been captured |
 | `ComponentHidden` | Whether **this component** is why the frame is hidden |
 | `RefreshPending` | Whether a repaint is still owed |
+| `LastWrittenBits` | The owned bits this component last wrote to that window |
 
 Operating on one workbook window no longer discards the baseline captured for another. Entries whose window has closed are reclaimed before the registry grows, so a long session that opens and closes many windows does not accumulate dead slots.
+
+### A handle is not an identity
+
+Windows reissues a window handle once the window holding it has closed, and `IsWindow` answers for whichever window holds it **now**. So liveness cannot separate a reissued handle from the original window, and a handle match on its own is not evidence that an entry describes the window in front of it.
+
+`LastWrittenBits` is what makes an entry provable. An entry that **claims** the frame — because this component hid it, or still owes it a repaint — must still find those bits on the live window before it is reused. When it cannot, the entry is evidence about some other window: it is discarded, and this window is treated as one the component has never touched.
+
+An entry that claims nothing needs no proof. Its baseline is recaptured from the live bits before anything is restored from it, so a reissued handle inherits no stale value through it.
+
+> [!NOTE]
+> There is no free identity token for a top-level window. `SetProp` would give one, at the cost of writing to a window this module does not own and cannot clean up on destruction. One layer up, the snapshot engine holds a retained `Window` object instead — while that object is alive, its handle cannot have been reissued.
 
 ### The self-healing baseline
 
@@ -97,16 +109,20 @@ Operating on one workbook window no longer discards the baseline captured for an
 
 - **While the component does not own a hidden state**, the live owned bits *are* the truth, so the baseline is re-read on every call. A legitimate frame change made by Excel or another add-in is therefore **adopted**, not reverted on your next show.
 - **Once the component has hidden the frame**, the live bits are its own zeros and the stored baseline is the only surviving record of what to restore — so it is deliberately frozen.
+- **If the frame changes anyway while the component holds it hidden**, the entry can no longer be proved and is discarded. The baseline is recaptured from the live bits, and the next show adopts the frame it finds rather than restoring the one captured before the hide.
 
 > [!TIP]
 > This is the interoperability contract. If another add-in removes the maximize box while your title bar is visible, the component inherits that decision rather than fighting it.
+
+> [!IMPORTANT]
+> The third rule is newly observable in **v1.1.2**. If you hide a frame, something else changes it, and you then show, only your own change is undone. From inside the component that case cannot be told apart from a handle Windows has issued to a different window — and applying a stale baseline to an unrelated window is the worse failure of the two.
 
 ---
 
 ## 🔁 Operation sequence
 
 1. Reject a handle that no longer passes `IsWindow`
-2. Resolve the registry entry for that window
+2. Resolve the registry entry for that window, discarding one whose claim no longer holds
 3. Read the live `GWL_STYLE`
 4. **Settle any outstanding frame refresh** (see below)
 5. Refresh the baseline if the component does not own a hidden state
@@ -174,10 +190,13 @@ Behaviour can vary with Excel version, window state, Windows desktop composition
 | `TST_Case_TitleBarOwnedBitPreservation` | Merge policy as pure arithmetic, no host required |
 | `TST_Case_TitleBarShowRecoversWithoutBaseline` | Cold-start recovery with no captured baseline |
 | `TST_Case_TitleBarFrameRefreshDebtRetried` | A failed repaint is recorded and retried, not short-circuited |
+| `TST_Case_TitleBarStaleFrameEntryNotReused` | An entry that cannot be proved against the live window is discarded, not applied |
 | `TST_Case_TitleBarSdiRestoreTargetsCapturedFrame` | Restore reaches the captured window while another is active |
 | `TST_Case_TitleBarCapturedFrameClosedIsReported` | A closed captured window is reported, never redirected |
 
-The first four run under `Test_EXCEL_UI_RunTitleBarOnly`. The last two are destructive and run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
+The first five run under `Test_EXCEL_UI_RunTitleBarOnly` **and** under the release gate. The last two are destructive and run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
+
+A reissued handle cannot be produced on demand, so the stale-entry case presents the registry with the same evidence one would: an entry claiming a hidden frame against a window carrying owned bits the component never wrote. It writes that frame through the harness's own WinAPI helpers, reads back what Windows actually accepted, and raises rather than passes if the normalised frame is no longer distinguishable from the stale baseline.
 
 The recovery case clears the frame through the harness's own WinAPI helpers — which this module never observes — then discards the baseline via `UI_InternalResetTitleBarBaseline`, so both halves of the precondition are established explicitly.
 

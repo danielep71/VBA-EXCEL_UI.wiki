@@ -2,7 +2,7 @@
 
 [![Identity](https://img.shields.io/badge/matching-object_identity-217346?style=flat-square)](#-identity-model)
 [![Storage](https://img.shields.io/badge/storage-in--memory_only-d97706?style=flat-square)](#%EF%B8%8F-lifetime)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.1-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 A snapshot records the current managed UI so it can be given back later — the interface the user actually had, rather than a generic show-everything state.
 
