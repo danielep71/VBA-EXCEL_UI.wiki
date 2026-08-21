@@ -1,6 +1,5 @@
 # ✅ Regression Tests
 
-[![Cases](https://img.shields.io/badge/cases-28-217346?style=flat-square)](#-case-inventory)
 [![Runners](https://img.shields.io/badge/runners-8-0969da?style=flat-square)](#-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
