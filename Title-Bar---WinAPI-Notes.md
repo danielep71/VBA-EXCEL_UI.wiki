@@ -7,6 +7,9 @@
 
 The most operating-system-sensitive part of the project, isolated in `M_EXCEL_UI_TITLEBAR`.
 
+> [!IMPORTANT]
+> **Erratum — 2026-10-28:** the v1.1.2 style-contradiction check described below detects different-style replacement; equal style bits do not prove window identity. [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32) remains open for unchanged-numeric-hWnd generation controls after the retained-Window implementation. The caption fallback also does not establish universal show success: [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) requires complete composite-caption checks, and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66) requires bounded, host-restoring negative-control evidence. The historical tests below do not prove those outstanding criteria.
+
 ---
 
 ## ❓ Why it is special
