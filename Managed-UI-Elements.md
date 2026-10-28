@@ -67,7 +67,7 @@ The only element without a plain Boolean property.
 > [!WARNING]
 > **Ribbon restoration is not identity-safe.** A snapshot captured while window A was active, then restored while window B is active, applies A's captured Ribbon value to **B** — and reports success. A is left unrestored.
 >
-> This is a known limitation, not an oversight. Reaching the captured window would require *activating* it, which is a visible side effect capable of firing `Workbook_WindowActivate` in caller code, so the fix is deferred to v1.2.0. Full measurements and reasoning: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+> **Disposition update — 2026-10-28:** the no-activation, fail-closed correction belongs to v1.1.3 in [#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23) and remains open. Only optional activation is deferred to v1.2.0 in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44), because activation can change focus and fire caller events. Historical characterization: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 ### 🪟 Title Bar
 
