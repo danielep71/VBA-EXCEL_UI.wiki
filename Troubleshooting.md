@@ -3,6 +3,9 @@
 [![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
+> [!IMPORTANT]
+> **Erratum — 2026-10-28:** recovery remains best effort. A different-style registry check does not prove same-style recycled-hWnd identity, and `UI_ShowExcelUI` can still report false success for incomplete caption styles. See the [title-bar erratum](Title-Bar---WinAPI-Notes) and open [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32), [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66). Do not rerun the unbounded mutation control in a working Excel session.
+
 ---
 
 ## 🆘 Excel UI is stuck hidden
