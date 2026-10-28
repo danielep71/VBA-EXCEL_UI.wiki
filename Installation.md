@@ -8,6 +8,9 @@
 > [!IMPORTANT]
 > **v1.1.2 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
 
+> [!IMPORTANT]
+> **Erratum — 2026-10-28:** style contradiction is not proof against same-style recycled handles, and show-all recovery is not proven for every captionless or partial-caption baseline. See the [title-bar erratum](Title-Bar---WinAPI-Notes) and open [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32), [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66). These limitations qualify the v1.1.2 behavior described below.
+
 ---
 
 ## 🧩 Required production modules
