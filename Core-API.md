@@ -7,7 +7,7 @@
 Everything documented here lives in `M_EXCEL_UI.bas`, the public facade. The other three production modules are internal.
 
 > [!NOTE]
-> **Unchanged since v1.1.0.** v1.1.0 added `UIWindowTargetScope`, the optional trailing `TargetScope` argument and the two snapshot `_WithResult` functions, marked 🆕 below. Nothing has been removed or renamed since v1.0.1. The corrective and correctness releases v1.1.1 and v1.1.2 changed behaviour and diagnostics, not signatures — so no call site needs editing. The full public surface is recorded in [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and diffed by CI on every pull request.
+> **Unchanged since v1.1.0.** v1.1.0 added `UIWindowTargetScope`, the optional trailing `TargetScope` argument and the two snapshot `_WithResult` functions, marked 🆕 below. Nothing has been removed or renamed since v1.0.1. The corrective and correctness releases v1.1.1 and v1.1.2 changed behaviour and diagnostics, not signatures — so no call site needs editing. The supported surface is recorded declaration by declaration in the `[supported]` section of [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and checked on every pull request. The `Public` helpers of the other three modules are project-internal and carry no compatibility promise.
 
 ---
 

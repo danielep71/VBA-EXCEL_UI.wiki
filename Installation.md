@@ -6,10 +6,16 @@
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
-> **v1.1.2 uses a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
+> **The component ships as a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
 
 > [!IMPORTANT]
-> **Erratum — 2026-10-28:** style contradiction is not proof against same-style recycled handles, and show-all recovery is not proven for every captionless or partial-caption baseline. See the [title-bar erratum](Title-Bar---WinAPI-Notes) and open [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32), [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66). These limitations qualify the v1.1.2 behavior described below.
+> In v1.1.2, the frame registry treated equal owned style bits as proof of a window's identity, so a recycled handle could reuse stale frame state, and a show re-applied any non-zero baseline, even one without a caption. From v1.1.3, each registry entry retains the Excel `Window` that owns its handle. A title bar counts as visible only when the complete `WS_CAPTION` mask (`WS_BORDER` and `WS_DLGFRAME`) is set, and a show reports success only when it reads that mask back. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
+
+---
+
+## 🧭 Support baseline
+
+Desktop Microsoft Excel for Windows, VBA7, 64-bit Office. I certify releases on 64-bit Office only. I have no 32-bit host, so the 32-bit WinAPI declarations are kept and checked statically, but 32-bit Office is not certified ([#51](https://github.com/danielep71/VBA-EXCEL_UI/issues/51)). Excel for macOS, Excel for the web and non-Excel VBA hosts are not supported.
 
 ---
 
@@ -53,12 +59,12 @@ The graph is deliberately acyclic. `M_EXCEL_UI_RUNTIME` and `M_EXCEL_UI_TITLEBAR
 
 ## 🧪 Optional modules
 
-| Purpose | Modules |
+| Purpose | Modules (import in this order, after the four `src/` modules) |
 |---|---|
-| Regression harness | `test/M_EXCEL_UI_REGRESSION_TESTS.bas` |
-| Interactive demo | `demo/M_EXCEL_UI_DEMO.bas` + `demo/M_DEMO_BUILDER.bas` |
+| Regression and certification | `test/M_EXCEL_UI_TEST_HARNESS.bas`, `test/M_EXCEL_UI_TEST_RUNTIME.bas`, `test/M_EXCEL_UI_TEST_SNAPSHOT.bas`, `test/M_EXCEL_UI_TEST_TITLEBAR.bas`, `test/M_EXCEL_UI_TEST_ACHIEVED.bas`, `test/M_EXCEL_UI_TEST_CERTIFICATION.bas` |
+| Interactive demo | `demo/M_EXCEL_UI_DEMO.bas`, `demo/M_DEMO_BUILDER.bas`, and `demo/M_DEMO_CLEANUP_TESTS.bas` (the demo's cleanup harness) |
 
-Both are optional. Neither is required by production code.
+Both sets are optional. Neither is required by production code. Import all six test modules from the same tag or commit as the production modules.
 
 ---
 
@@ -74,15 +80,17 @@ Debug.Print UI_HasExcelUIStateSnapshot   'expect False
 UI_ShowExcelUI                           'expect no error
 ```
 
-5. With the optional test module imported, certify the installation:
+5. With the six test modules imported from the same tag or commit, certify the installation:
 
 ```vb
 Test_EXCEL_UI_RunReleaseCertification
 ```
 
 ```text
-RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
+RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK
 ```
+
+Treat any incomplete, skipped, failed or cleanup-failed run as not passing. If the workbook should not keep test code, record the result, remove the test modules, recompile and repeat the check in step 4.
 
 > [!WARNING]
 > The certification runner creates and closes temporary workbooks and toggles every managed element. Save unsaved work first, and run it in a controlled Excel instance.
@@ -98,7 +106,25 @@ The single-module installation must be **replaced**, not supplemented:
 3. Recompile.
 
 > [!NOTE]
-> No call site needs editing. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.2; v1.1.0 only added members. Some behaviour is newly observable, though — for example a `TitleBar` failure where an earlier build wrote to the wrong window. Review the upgrade notes below and re-validate: a clean compile does not prove that nothing changed.
+> No call site needs editing. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved; v1.1.0 only added members. Some behaviour is newly observable, though — for example a `TitleBar` or `Ribbon` failure where an earlier build wrote to the wrong window, or a shorter or `Empty` `FailureList`. Review the upgrade notes below and re-validate: a clean compile does not prove that nothing changed.
+
+---
+
+## ⬆️ Upgrading from v1.1.2
+
+Replace **all four** `src/` modules together and recompile. The supported API is unchanged. If you validate with the test modules, remove `M_EXCEL_UI_REGRESSION_TESTS` first: the six test modules replace it and declare the same runners, so the project does not compile while both are present.
+
+Some behaviour becomes newly observable:
+
+| Change | What you may see |
+|---|---|
+| Ribbon restore fails closed | A `Ribbon` failure on restore when the captured window is closed or not active. Nothing is written and no window is activated |
+| Title-bar identity | A `TitleBar` failure (`captured title-bar Window/hWnd identity no longer matches`) where v1.1.2 could reach a frame it could not identify |
+| Active-frame check | `UI_SetExcelUI`, `UI_HideExcelUI`, `UI_ShowExcelUI` and capture report `TitleBar` with `no active Excel Window is available` or `the active Excel Window is not the active native frame` instead of writing to a frame they cannot pair |
+| Verified show | A show that does not leave a complete caption reports `TitleBar` (`title-bar show did not produce a visible caption`) instead of success |
+| WinAPI diagnostics | Title-bar failure text names the API, the operation, `LastDllError` and the window handle |
+
+None requires a code change. Re-validate after upgrading: a clean compile does not prove that nothing changed.
 
 ---
 
@@ -151,10 +177,11 @@ Option Private Module
 | *Sub or Function not defined* | Partial import | Import all four `src/` modules |
 | *Ambiguous name detected* | Module imported twice | Remove duplicates, re-import once |
 | *Expected module name differs* | Renamed file | The `Attribute VB_Name` line wins; keep filenames matching |
-| *Compile error on `LongPtr`* | Pre-VBA7 host | Supported via conditional compilation; check the host is Excel for Windows |
+| *Compile error on `LongPtr`* | Pre-VBA7 host | Not supported: the component requires VBA7 on 64-bit Office |
 | Excel UI left hidden after an interrupted test | Project reset mid-run | Run `UI_ShowExcelUI` |
 | Certification refuses to start | A snapshot already exists | `UI_ClearExcelUIStateSnapshot`, then retry |
-| `TitleBar` failure on restore | The captured window has closed | Expected — capture again, or use `UI_ShowExcelUI` |
+| `TitleBar` failure on restore | The captured window has closed, or its retained `Window` no longer responds or reports another handle | Expected: nothing was written. Capture again, or use `UI_ShowExcelUI` |
+| `Ribbon` failure on restore | The captured window is closed or not the active window | Expected: nothing was written and no window was activated. Activate the captured window and restore again, or set the Ribbon with `UI_SetExcelUI` |
 
 ---
 

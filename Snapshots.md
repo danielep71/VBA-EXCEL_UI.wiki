@@ -67,13 +67,16 @@ A snapshot storing only a Boolean and re-reading `Application.Hwnd` on restore w
 | Retained | Purpose |
 |---|---|
 | `Hwnd` | Addresses the frame — the only thing that can be written through |
-| `Window` | Retains the captured Excel object; v1.1.2 checks its usability separately from the native handle |
+| `Window` | The Excel `Window` the handle was read from. Restore requires it to respond and to report the captured handle |
 | Label | Diagnostics only, never used for matching |
 
-> [!IMPORTANT]
-> **Correction — 2026-10-28:** Excel exposes the read-only `Window.hWnd` property. A retained object and a live numeric handle must be proved to describe the same frame; checking them independently is insufficient because Windows can recycle handles. v1.1.2 does not perform the required object/handle equality check. The pairing correction is merged on `release/v1.1.3`, while public-path no-write evidence and final documentation remain open in [#45](https://github.com/danielep71/VBA-EXCEL_UI/issues/45). Registry generation proof is tracked separately in [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32).
+In v1.1.2, the retained `Window` and the native handle were checked separately, so nothing proved that they still formed the captured pair. From v1.1.3, capture reads the handle from the captured `Window` itself (`Window.hWnd`), and restore writes nothing and reports a `TitleBar` failure in each of these cases ([#45](https://github.com/danielep71/VBA-EXCEL_UI/issues/45)):
 
-In v1.1.2, either independent check failing is reported as a `TitleBar` failure and **nothing is written**. Both checks passing does not establish the stronger paired-identity guarantee required by #45:
+| Failure text | Cause |
+|---|---|
+| `captured title-bar window is no longer open` | The handle no longer names a window |
+| `captured title-bar window is no longer open or usable` | The retained `Window` does not respond |
+| `captured title-bar Window/hWnd identity no longer matches` | The retained `Window` reports another handle |
 
 ```text
 TitleBar | captured title-bar window is no longer open; no state was applied
@@ -82,7 +85,7 @@ TitleBar | captured title-bar window is no longer open; no state was applied
 There is deliberately no path on which verification fails and a write still proceeds.
 
 > [!NOTE]
-> When Excel exposed no active `Window` at capture time — with no workbook window open, for instance — the handle is retained alone and the weaker guarantee is documented rather than assumed away.
+> In v1.1.2, when Excel exposed no active `Window` at capture time, the handle was retained alone. From v1.1.3, when Excel exposes no active `Window`, or the active `Window` and `Application.Hwnd` disagree, capture records a `TitleBar` failure and leaves the title bar out of the snapshot. Restore then does not touch the title bar. A handle is never retained alone.
 
 ---
 
@@ -97,7 +100,7 @@ CommandBars("Ribbon").Visible                     no window argument
 ExecuteExcel4Macro("Show.TOOLBAR(""Ribbon"",…)")  no window argument
 ```
 
-So a snapshot captured while window A was active, restored while window B is active, applies A's captured Ribbon value to **B**:
+In v1.1.2, a snapshot captured while window A was active, restored while window B was active, applied A's captured Ribbon value to **B**:
 
 ```text
 captured from  A  (Ribbon visible)
@@ -106,12 +109,20 @@ A              still hidden, never restored
 result         success
 ```
 
+From v1.1.3, capture records the window the Ribbon was read from, and restore checks it first ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)):
+
+```text
+Ribbon | captured Ribbon window is not the active window; the Ribbon acts only on the active window, so no state was applied and no window was activated | <window>
+```
+
+Restore also refuses, writing nothing, when the captured window is closed or unusable, or when no Excel window is active.
+
 > [!WARNING]
-> **Disposition update — 2026-10-28:** [#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23) requires v1.1.3 restoration to fail closed without writing when the captured Ribbon window is no longer active or usable. That patch correction remains open. Optional activation, with its observable focus and event effects, is a separate v1.2.0 feature in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44).
+> Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44), because activation has observable focus and event effects.
 >
 > Measurements and reasoning: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
-**Working around it:** capture and restore with the same window active, or restore the Ribbon explicitly per window with `UI_SetExcelUI Ribbon:=…` after activating each.
+**To restore the Ribbon:** activate the captured window and restore again, or set the Ribbon with `UI_SetExcelUI Ribbon:=…` with each window active in turn.
 
 ---
 
@@ -121,7 +132,7 @@ Every captured element carries a flag recording whether its value was actually r
 
 | Element | Flag | Restored when |
 |---|---|---|
-| Ribbon | `Known` | readable at capture |
+| Ribbon | `Known` | readable at capture, with an active Excel window that stayed active during the read |
 | Status Bar | `Known` | readable at capture |
 | Scroll Bars | `Known` | readable at capture |
 | Formula Bar | `Known` | readable at capture |
@@ -148,7 +159,7 @@ Snapshot state lives in **module memory only**. It is lost when:
 
 ### Retained window references
 
-A snapshot holds a live `Window` reference per captured window, **plus one more** for the captured title-bar frame. That retention is what makes identity matching possible — and it creates an ownership obligation.
+A snapshot holds a live `Window` reference per captured window, plus one for the captured title-bar frame and, from v1.1.3, one for the window the Ribbon was read from. That retention is what makes identity matching possible — and it creates an ownership obligation.
 
 Those references are released only by:
 
@@ -165,7 +176,9 @@ Private Sub Workbook_BeforeClose(Cancel As Boolean)
 End Sub
 ```
 
-Holding `Window` references past the lifetime of their workbook can prevent Excel from releasing those objects cleanly. Restoration stays correct either way — a closed captured window is detected and skipped — so clearing is about resource lifetime, not correctness.
+Holding `Window` references past the lifetime of their workbook can delay workbook and window teardown, and a stale snapshot can make old state look current. Clear it as soon as you no longer need to retry or inspect it. A closed captured window is detected and skipped on restore.
+
+There is one snapshot slot per VBA project, and a new capture replaces it, so code sharing a project must agree on who owns it. Call `UI_HasExcelUIStateSnapshot` before any helper that might replace it. The destructive test runners refuse to run while a snapshot exists rather than replace it.
 
 ---
 
@@ -178,7 +191,7 @@ Holding `Window` references past the lifetime of their workbook can prevent Exce
 | Use for | Normal workflow exit | 🆘 Emergency recovery |
 
 > [!TIP]
-> After a VBA project reset the snapshot is gone, so `UI_ShowExcelUI` is the intended show-all recovery path. It is not proven to succeed from every starting state: [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) tracks captionless/partial-caption false success, and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66) tracks the required bounded, host-restoring negative control.
+> After a VBA project reset the snapshot is gone, so `UI_ShowExcelUI` is the intended show-all recovery path. It is best effort. In v1.1.2, a show could report success over a non-zero baseline without a caption. From v1.1.3, a show falls back to the full owned frame whenever the baseline lacks the complete `WS_CAPTION` mask, and it reports a `TitleBar` failure if the caption is still not there afterwards ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)).
 
 ---
 
@@ -192,4 +205,7 @@ Holding `Window` references past the lifetime of their workbook can prevent Exce
 | `TST_Case_SnapshotCapturePartialApplicationRead` | Per-element independence and idempotent restore |
 | `TST_Case_SnapshotLifecycle` | Compatibility-wrapper lifecycle |
 | `TST_Case_ResetWithoutSnapshot_NoOp` | Wrapper no-op without a snapshot |
+| `TST_Case_DestructiveRunnersPreserveCallerSnapshot` | Destructive runners refuse, and keep, a caller-owned snapshot |
+| `TST_Case_RibbonRestoreRefusesOtherActiveWindow` | Ribbon restore refused with another window active; nothing written, no window activated |
+| `TST_Case_RibbonRestoreRefusesClosedWindow` | Ribbon restore refused when the captured window has closed |
 | `Test_EXCEL_UI_RunSnapshotIdentity` | Closed window reported; replacement untouched |

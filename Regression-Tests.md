@@ -1,11 +1,11 @@
 # ✅ Regression Tests
 
-[![Runners](https://img.shields.io/badge/runners-8-0969da?style=flat-square)](#-runners)
+[![Runners](https://img.shields.io/badge/runners-10-0969da?style=flat-square)](#-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
-`test/M_EXCEL_UI_REGRESSION_TESTS.bas` — optional, not required by production code.
+Six optional modules in `test/`, imported after the four production modules in this order: `M_EXCEL_UI_TEST_HARNESS`, `M_EXCEL_UI_TEST_RUNTIME`, `M_EXCEL_UI_TEST_SNAPSHOT`, `M_EXCEL_UI_TEST_TITLEBAR`, `M_EXCEL_UI_TEST_ACHIEVED`, `M_EXCEL_UI_TEST_CERTIFICATION`. None is required by production code.
 
 ---
 
@@ -31,12 +31,22 @@ Debug → Compile VBAProject
 Test_EXCEL_UI_RunReleaseCertification
 ```
 
+On Windows, `tools\Certify-EXCEL_UI.cmd` certifies a clean checkout in one step. It builds a development workbook from the commit, compiles it, runs `Test_EXCEL_UI_RunReleaseCertification` and collects an evidence bundle that `tools/check_excel_evidence.py` validates against the commit. `tools\Check-EXCEL_UI.cmd` runs that certification, then the other runners and the demo checks, and writes a log per runner and a `summary.txt`. With `-Unattended`, a run needs no key press: the script sets `AutomationSecurity` to low on the Excel instance it starts, and records that in `host.json`. It is opt-in for `Certify-EXCEL_UI`, whose launcher never adds it; the `Check-EXCEL_UI.cmd` launcher passes it. I accept certification evidence from 64-bit Office only. See [EXCEL_CERTIFICATION.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXCEL_CERTIFICATION.md) and [EXCEL_CHECKS.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXCEL_CHECKS.md).
+
 ```text
-RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
-  PASS  RegressionPack
-  PASS  SnapshotIdentity
-  PASS  TitleBarSdiIdentity
+RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK
 ```
+
+| Unit | Execution | Cases |
+|---|---|---:|
+| `CertificationSelfTest` | isolated | 1 |
+| `OwnershipCleanupChecks` | isolated | 1 |
+| `RegressionPack` | live | 45 |
+| `SnapshotIdentity` | live | 1 |
+| `TitleBarSdiIdentity` | live | 6 |
+| `AchievedStateVerification` | live | 8 |
+
+The two isolated units call certification themselves, so each runs once before the live record opens and is recorded afterwards. [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json) (version 2) lists the 62 mandatory cases.
 
 **All four numbers matter.** `failed=0` on its own is not a pass:
 
@@ -45,12 +55,12 @@ RESULT: PASS | COMPLETE | units=3 failed=0 skipped=0 cleanup=OK
 | `units` | How many mandatory units ran |
 | `failed` | How many reported a failure |
 | `skipped` | Whether anything was silently omitted — **any skip makes the run `INCOMPLETE`** |
-| `cleanup` | Whether a snapshot, stray workbook or suppressed screen update was left behind |
+| `cleanup` | Whether every value in the cleanup table that could be read on entry was read again on exit and matched |
 
 Completeness and correctness are separate axes on purpose. A run that skipped a mandatory unit is not a pass, whatever the assertions that did execute reported.
 
 > [!WARNING]
-> **None of the four counters says which cases ran.** Until v1.1.2 two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so this same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1. The case names printed in the log are the only record of what actually executed. Read them.
+> **None of the four counters says which cases ran.** `units=6 failed=0 skipped=0` says how the dispatched units ended. It does not say that the cases a release needs were present, unique and executed. Certification therefore also compares the 62 cases the manifest expects with the cases that ran. Each difference is an inventory finding (`missing`, `noStart`, `duplicate`, `noResult` or `unexpected`). Any finding, or a comparison that could not run, makes the run `FAIL | INCOMPLETE`, even when every assertion passed. So does a run that could not record a unit, a skip or a cleanup finding. Before v1.1.3 there was no inventory. Until v1.1.2, two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so the same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1.
 
 The runner also:
 
@@ -62,23 +72,49 @@ The runner also:
 > [!NOTE]
 > Evidence exists precisely so a green result can be attached to a release. Prose in the Immediate Window cannot be compared between hosts or checked by a workflow.
 
+### What `cleanup=OK` covers
+
+Certification takes its own baseline before the first unit and compares it on exit. The comparison covers:
+
+- the snapshot slot;
+- `Workbooks.Count` and `Windows.Count`;
+- every entry window, by the handle its retained `Window` reports;
+- any window that was not open on entry;
+- `DisplayStatusBar`, `DisplayScrollBars`, `DisplayFormulaBar` and `ScreenUpdating`;
+- each entry window's Headings, Workbook Tabs and Gridlines;
+- each entry window's caption mask and owned frame bits;
+- frame refresh debt and component ownership;
+- the active window;
+- the Ribbon of the entry active window, only while that window is active.
+
+Every difference is a finding in `cleanupFindings` and on the `CLEANUP` lines. It does **not** cover what the documents list as unverified (`cleanupUnverified` and the `UNVERIFIED` lines):
+
+- the Ribbon of any other window;
+- registry entries of windows opened and closed during the run;
+- any value that could not be read on entry;
+- everything the component does not manage, such as `Calculation`, `EnableEvents`, `DisplayAlerts`, the status-bar text or the selection.
+
+`cleanup=OK` is a statement about that table on the host that ran it, not proof that no host state changed.
+
 ---
 
 ## ▶️ Runners
 
 ```vb
-Test_EXCEL_UI_RunReleaseCertification  'the release gate — run this to certify
-Test_EXCEL_UI_RunAll                   'interactive; opens and closes temporary windows
-Test_EXCEL_UI_RunCore                  'everything except the title-bar pack
-Test_EXCEL_UI_RunTitleBarOnly          'the five title-bar cases
-Test_EXCEL_UI_RunSnapshotIdentity      'focused identity-safe restoration
-Test_EXCEL_UI_RunTitleBarSdiIdentity   'two-window title-bar identity — destructive
-Test_EXCEL_UI_RunRibbonSdiProbe        'characterization only — asserts nothing
-Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches its caller
+Test_EXCEL_UI_RunReleaseCertification      'the release gate — run this to certify
+Test_EXCEL_UI_RunAll                       'interactive, not certification; opens and closes temporary windows
+Test_EXCEL_UI_RunCore                      'interactive, not certification; the pack without the title-bar cases
+Test_EXCEL_UI_RunTitleBarOnly              'interactive, not certification; the twelve title-bar cases
+Test_EXCEL_UI_RunSnapshotIdentity          'a unit of the release gate; also runnable alone
+Test_EXCEL_UI_RunTitleBarSdiIdentity       'a unit of the release gate; destructive
+Test_EXCEL_UI_RunAchievedStateVerification 'a unit of the release gate; destructive: toggles every managed element and reads it back
+Test_EXCEL_UI_RunRibbonSdiProbe            'characterization, asserts nothing, not part of the gate
+Test_EXCEL_UI_RunCertificationSelfTest     'an isolated unit of the release gate
+Test_EXCEL_UI_RunOwnershipCleanupChecks    'an isolated unit of the release gate
 ```
 
 > [!IMPORTANT]
-> `Test_EXCEL_UI_RunAll` is **not** the release gate. It runs neither the snapshot-identity nor the two-window title-bar identity unit, skips the snapshot cases when a snapshot already exists, and produces no machine-readable evidence, so a green `RunAll` cannot distinguish a complete pass from a partial one. It remains the right runner while iterating.
+> `Test_EXCEL_UI_RunAll` is **not** the release gate. It opens and closes temporary windows and workbooks for its targeting and handle-reuse cases. It does not run the snapshot-identity, SDI-identity or isolated units, records no case inventory and produces no machine-readable evidence, so a green `RunAll` cannot distinguish a complete pass from a partial one. It remains the right runner while iterating.
 
 **While developing**, use the narrowest runner that covers your change, then certify before opening a pull request. Follow either with a manual `UI_HideExcelUI` / `UI_ShowExcelUI` recovery check and a capture / hide / reset check.
 
@@ -86,11 +122,13 @@ Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches 
 > Run `Test_EXCEL_UI_RunTitleBarOnly` first in a **fresh Excel session** when investigating title-bar behaviour, so the subsystem starts with no captured baseline.
 
 > [!WARNING]
-> `Test_EXCEL_UI_RunAll`, `Test_EXCEL_UI_RunCore`, `Test_EXCEL_UI_RunSnapshotIdentity`, `Test_EXCEL_UI_RunTitleBarSdiIdentity`, `Test_EXCEL_UI_RunRibbonSdiProbe` and the certification runner all **create and close temporary windows or workbooks**. Save unsaved work first.
+> `Test_EXCEL_UI_RunAll`, `Test_EXCEL_UI_RunCore`, `Test_EXCEL_UI_RunSnapshotIdentity`, `Test_EXCEL_UI_RunTitleBarSdiIdentity`, `Test_EXCEL_UI_RunRibbonSdiProbe` and the certification runner all **create and close temporary windows or workbooks**. `Test_EXCEL_UI_RunAchievedStateVerification` toggles every managed element. Save unsaved work first. Every destructive runner refuses to start while a snapshot exists, and leaves that snapshot in place.
 
 ---
 
 ## 📋 Case inventory
+
+The authoritative list of mandatory cases, in execution order, is [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json). The static gate fails when the manifest, the certification registry, its dispatch and the case call sites disagree. The tables below group the cases by area; the two isolated units and `SnapshotIdentity` are each one case, run by their own runner.
 
 ### Core behaviour
 
@@ -129,6 +167,7 @@ Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches 
 | `TST_Case_SnapshotCapturePartialApplicationRead` | Per-element independence; idempotent restore |
 | `TST_Case_SnapshotLifecycle` | Compatibility-wrapper lifecycle |
 | `TST_Case_ResetWithoutSnapshot_NoOp` | Wrapper no-op without a snapshot |
+| `TST_Case_DestructiveRunnersPreserveCallerSnapshot` | Every destructive runner refuses, and keeps, a caller-owned snapshot |
 
 ### Title bar
 
@@ -139,6 +178,13 @@ Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches 
 | `TST_Case_TitleBarShowRecoversWithoutBaseline` | Cold-start recovery with no baseline |
 | `TST_Case_TitleBarFrameRefreshDebtRetried` | A failed repaint is recorded and retried, not short-circuited as a false no-op |
 | `TST_Case_TitleBarStaleFrameEntryNotReused` | A frame entry that cannot be proved to describe the live window is discarded, not applied |
+| `TST_Case_TitleBarShowRejectsCaptionlessBaseline` | A show does not adopt a non-zero baseline without a caption |
+| `TST_Case_TitleBarVisibilityRequiresCompleteCaption` | A frame with only `WS_BORDER` or only `WS_DLGFRAME` reads as not visible |
+| `TST_Case_TitleBarShowRejectsPartialCaptionBaseline` | A show does not adopt a baseline with only one of the two caption bits |
+| `TST_Case_TitleBarShowPublicPaths` | The show contract through both public paths |
+| `TST_Case_TitleBarSameHwndGenerationReuse` | Frame state never crosses to another window generation with the same numeric hWnd and owned bits |
+| `TST_Case_ActiveFramePairRefusesMismatch` | The active-frame pair is refused when the host disagrees |
+| `TST_Case_TitleBarApiErrorCapture` | A zero `GWL_STYLE` result is told apart from a failure, and a failure names the API, operation, error and hWnd |
 
 ### Multi-window identity 🆕
 
@@ -148,6 +194,10 @@ Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
 |---|---|
 | `TST_Case_TitleBarSdiRestoreTargetsCapturedFrame` | Restore reaches the captured window **and leaves the active one untouched** |
 | `TST_Case_TitleBarCapturedFrameClosedIsReported` | A closed captured window is reported, never redirected |
+| `TST_Case_RibbonRestoreRefusesOtherActiveWindow` | Ribbon restore refused with another window active; nothing written, no window activated |
+| `TST_Case_RibbonRestoreRefusesClosedWindow` | Ribbon restore refused when the captured window has closed |
+| `TST_Case_TitleBarPairRefusalLeavesFrameUntouched` | A refused active-frame pair leaves the active frame exactly as it was |
+| `TST_Case_TitleBarClosedFrameReopenedIsRefused` | A closed captured frame is refused after a new window opens; nothing is written |
 
 > [!NOTE]
 > The negative assertion is the one that discriminates. A case checking only that the captured frame was restored would have **passed against the defective build**, because that build wrote to whichever window was active — which is where such a check would have been looking.
@@ -157,13 +207,62 @@ Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
 | Case | Validates |
 |---|---|
 | `TST_Case_FailureAccumulatorDegradesSafely` | Failure accumulation degrades visibly instead of raising when the list cannot grow |
+| `TST_Case_FirstFailureAllocationKeepsContract` | A failed first allocation leaves a counted failure with an `Empty` list |
 | `TST_Case_CertificationCleanupUsesBaseline` | Cleanup is judged against the state the run started from, and a real change is still reported |
+
+### Certification
+
+| Case | Validates |
+|---|---|
+| `TST_Case_CertBaselineMatchesUntouchedHost` | A baseline compared at once with the host finds nothing and names what it cannot compare |
+| `TST_Case_CertCleanupDetectsLeakedAndReplacedWindows` | A leaked window, and a window replaced while the count stayed the same, are reported |
+| `TST_Case_CertCleanupDetectsPropertyDrift` | An altered application-level and window-level property are reported with both values |
+| `TST_Case_CertCleanupDetectsTitleBarMismatch` | A changed title bar, owned frame bit or registry state is reported |
+| `TST_Case_CertCleanupHelperFailureIsFinding` | A failing cleanup helper is a finding, and the other comparisons still run |
+| `TST_Case_CertCleanupReportsQuietUpdateResidue` | A suppression the quiet-update scope could not confirm is reported by cleanup |
+| `TST_Case_CertRecordFailsClosed` | A record that cannot store an entry produces `FAIL \| INCOMPLETE` |
+| `TST_Case_CertInventoryDetectsDrift` | A missing, duplicate, unexpected or result-less case makes the run `FAIL \| INCOMPLETE` |
+| `TST_Case_CertUnitIsolatesCaptureFailure` | A unit that fails after a capture reports its failure list, leaves no snapshot and does not stop the next unit |
 
 ### Environment
 
 | Case | Validates |
 |---|---|
 | `TST_Case_ScreenUpdatingPreserved` | `ScreenUpdating` restored to the caller-visible prior state |
+| `TST_Case_QuietScopeOwnershipIsVerified` | The quiet-update scope claims only a suppression it confirmed, and restores only what it owns |
+
+### Achieved state
+
+Destructive — run under `Test_EXCEL_UI_RunAchievedStateVerification`.
+
+| Case | Validates |
+|---|---|
+| `TST_Case_AchievedAppLevelState` | Status Bar, Scroll Bars and Formula Bar read back as requested |
+| `TST_Case_AchievedWindowStateAllWindows` | Headings, Workbook Tabs and Gridlines under `UI_TargetAllExcelWindows` |
+| `TST_Case_AchievedWindowStateActiveWindow` | The same elements under `UI_TargetActiveWindow` |
+| `TST_Case_AchievedWindowStateActiveWorkbookWindows` | The same elements under `UI_TargetActiveWorkbookWindows` |
+| `TST_Case_AchievedTitleBarFrameState` | The title bar of the active frame |
+| `TST_Case_AchievedRibbonOwningWindow` | The Ribbon of the window that owned it |
+| `TST_Case_AchievedOutcomesAreDistinct` | Each failure outcome is produced by its own fault seam, with its own text |
+| `TST_Case_AchievedMismatchFailsTheUnit` | A mismatch fails the case, the unit and the verdict although the setter returned `True` |
+
+---
+
+## 🔍 Achieved-state verification
+
+The production setters are best effort: a write that raises nothing, and a setter that returns `True`, do not prove that Excel kept the state. The `AchievedStateVerification` unit checks that for every managed element. Each observation writes one element through `UI_SetExcelUI_WithResult` under one scope, waits at most 20 reads 0.05 s apart, reads the state back without the production getters, and compares it with what the scope owes. Each observation records one outcome:
+
+| Outcome | Meaning |
+|---|---|
+| `verified-no-op` | already correct, confirmed by readback |
+| `verified-write` | changed and confirmed |
+| `write-failed` | the setter reported a failure |
+| `readback-failed` | the state could not be read after the write |
+| `state-mismatch` | the setter returned `True` but the readback differs |
+| `restore-failed` | the entry state was not put back |
+| `not-verifiable` | the surface could not be addressed or read |
+
+Only the Ribbon may be `not-verifiable`, and only when it is unverifiable for every observation. A window element may also name windows it could not read on entry. A title-bar entry frame without a complete caption is `readback-failed`. This is a certification feature: it adds no guarantee to the fire-and-forget API.
 
 ---
 
@@ -206,6 +305,12 @@ Several `Public` members exist in the production modules solely for same-project
 | `UI_InternalInjectFrameRefreshFailure` | `TST_Case_TitleBarFrameRefreshDebtRetried` | There is no supported way to make Windows fail `SetWindowPos` on demand |
 | `UI_InternalIsFrameRefreshPending` | `TST_Case_TitleBarFrameRefreshDebtRetried` | The refresh debt is invisible from outside the module |
 | `UI_InternalInjectFailureListGrowthFailure` | `TST_Case_FailureAccumulatorDegradesSafely` | An exhausted allocation cannot be produced on demand |
+| `UI_InternalInjectFailureListFirstAllocationFailure` | `TST_Case_FirstFailureAllocationKeepsContract` | A failed first allocation cannot be produced on demand |
+| `UI_InternalInjectQuietUpdateFault` | `TST_Case_QuietScopeOwnershipIsVerified` | A host that refuses or ignores a `ScreenUpdating` write cannot be produced on demand |
+| `UI_InternalInjectFramePairFault` | `TST_Case_ActiveFramePairRefusesMismatch` | An activation race that makes the active pair disagree cannot be produced on demand |
+| `UI_InternalInjectWindowStyleFault` | `TST_Case_TitleBarApiErrorCapture` | There is no supported way to make a `GWL_STYLE` read or write return zero on demand |
+| `UI_InternalSimulateFrameGenerationReuse` | `TST_Case_TitleBarSameHwndGenerationReuse` | A recycled handle cannot be produced on demand |
+| `UI_InternalTryReadFrameState` | Certification cleanup | The registry is invisible from outside; this view neither proves, discards nor creates an entry |
 
 > [!IMPORTANT]
 > None is part of the supported API. Production code must never call them — `UI_InternalResetTitleBarBaseline` in particular discards the frame the next show would restore.
@@ -240,4 +345,4 @@ Third, and differently: a case can be correct, discriminating, and never run. `T
 > When a case fails for a reason that turns out to be correct behaviour, fix the **case**, not the component. Anchoring it to something that survives the scenario keeps it testing one thing.
 
 > [!IMPORTANT]
-> After adding a case, check it appears in the **certification** output, not only in the pack you wrote it for. `TST_RunRegressionPack` is the body of the `RegressionPack` unit; a case reachable only from another runner is invisible to the gate.
+> A new case must be listed in `tools/certification-manifest.json`, registered in the certification module and run through `TST_CertRunCase`. The static gate fails when any of these disagree, and the case inventory reports a mandatory case that did not run as `missing`. In v1.1.2 neither check existed, which is how two title-bar cases stayed out of the gate.

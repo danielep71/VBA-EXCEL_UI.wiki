@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
-> **Erratum — 2026-10-28:** recovery remains best effort. A different-style registry check does not prove same-style recycled-hWnd identity, and `UI_ShowExcelUI` can still report false success for incomplete caption styles. See the [title-bar erratum](Title-Bar---WinAPI-Notes) and open [#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32), [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6) and [#66](https://github.com/danielep71/VBA-EXCEL_UI/issues/66). Do not rerun the unbounded mutation control in a working Excel session.
+> Recovery is best effort. In v1.1.2, a same-style recycled window handle could reuse stale frame state, and `UI_ShowExcelUI` could report success over a baseline without a complete caption. From v1.1.3, registry entries carry a `Window` generation identity ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)), and every title-bar show reads the complete `WS_CAPTION` mask back before it reports success ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
 
 ---
 
@@ -16,7 +16,7 @@
 UI_ShowExcelUI
 ```
 
-It asks every managed element to show and needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort: a title-bar show can report success without bringing the caption back — see [Title bar will not come back](#-title-bar-will-not-come-back).
+It asks every managed element to show and needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort. If an element does not come back, it logs the failure in the Immediate Window: for the title bar, `TitleBar | title-bar show did not produce a visible caption`, or a refusal such as `no active Excel Window is available`. Activate a workbook window and run it again. See [Title bar will not come back](#-title-bar-will-not-come-back).
 
 If the module is not currently importable — for example a broken project state — restart Excel. The window style belongs to the process and resets with it.
 
@@ -46,11 +46,11 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 | Operation | Reaches |
 |---|---|
 | `UI_SetExcelUI Ribbon:=…` | The active window |
-| Snapshot restore | The active window, **not** the captured one ⚠️ |
+| Snapshot restore | The captured window only, and only while it is active. Otherwise a `Ribbon` failure is reported and nothing is written (from v1.1.3; v1.1.2 wrote to the active window) |
 
-**Work around it** by capturing and restoring with the same window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each.
+**Work around it** by restoring with the captured window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each.
 
-Measured behaviour: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). v1.1.3 makes a snapshot restore fail closed when the captured window is not the active one ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)); optionally activating the captured window is a v1.2.0 feature ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
+Measured behaviour: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
 
 ---
 
@@ -72,6 +72,8 @@ TitleBar | captured title-bar window is no longer open; no state was applied
 
 **This is correct behaviour, not a defect.** The window whose frame was captured has closed, so there is nothing correct to restore to. The alternative — applying one window's captured frame to whichever window happens to be active — is the silent misdirection this reporting exists to replace.
 
+The same refusal, with nothing written, appears as `captured title-bar window is no longer open or usable` when the retained `Window` no longer responds. From v1.1.3, it appears as `captured title-bar Window/hWnd identity no longer matches` when the retained `Window` reports a different handle: the captured window was recreated, or its handle was reissued.
+
 **Fix** — capture again from the window you intend to restore, or call `UI_ShowExcelUI`, which acts on the active window and needs no snapshot.
 
 > [!NOTE]
@@ -83,14 +85,26 @@ TitleBar | captured title-bar window is no longer open; no state was applied
 
 **Symptoms** — you hid the title bar, something else changed the window frame, and your next `UI_ShowExcelUI` left that change in place instead of restoring the frame as it was before your hide.
 
-**This is correct behaviour in v1.1.2, not a defect.** Frame state is keyed by window handle, and Windows reissues a handle once the window holding it has closed. An entry that claims the frame is therefore checked against the live window before it is reused. When the owned bits no longer match what the component wrote, the entry cannot be shown to describe *this* window — it is discarded and the live frame adopted.
+**This is intended behaviour, not a defect.** While this component holds a frame hidden, a frame change made by Excel or another add-in contradicts the bits it last wrote. The registry then discards its stored baseline instead of overriding the other component's change. The next show starts from the live frame. From v1.1.3, it keeps that frame if it already has a complete caption; otherwise it merges in the full owned frame (caption, system menu, sizing frame, minimize and maximize boxes).
 
-The component cannot distinguish "another add-in changed my window" from "this handle now names a different window". Applying a stale baseline to an unrelated window is the worse of the two failures, so it does neither.
-
-**Fix** — if you need specific frame bits back, set them yourself after the show. A snapshot does not help here: it records only whether the title bar was visible, and restores it through the same frame registry as a show. `UI_ShowExcelUI` asks for a visible title bar; it does not promise the frame you had before the hide, and it can report success without a complete caption (see [Title bar will not come back](#-title-bar-will-not-come-back)).
+**Fix** — if you need specific frame bits back, set them yourself after the show. A snapshot does not help here: it records only whether the title bar was visible, and restores it through the same frame registry as a show. From v1.1.3, `UI_ShowExcelUI` either leaves a complete caption or reports a `TitleBar` failure. It does not promise the frame you had before the hide.
 
 > [!NOTE]
 > Upgrading from v1.1.1 and seeing this for the first time is expected. The previous build re-applied its stored baseline over whatever the window actually carried. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
+
+---
+
+## 🪟 A title-bar call is refused
+
+From v1.1.3, these texts can follow `TitleBar |` or `Ribbon |` in a failure entry:
+
+| Text | Meaning | What to do |
+|---|---|---|
+| `no active Excel Window is available` | No workbook window is active, so there is no frame to address | Activate a workbook window and retry |
+| `the active Excel Window is not the active native frame` | `Application.ActiveWindow` and `Application.Hwnd` disagree, usually during an activation change | Retry once the window switch has finished |
+| `unable to allocate title-bar frame state` | No open Excel window reports the handle, or the frame registry could not grow | Activate a workbook window and retry |
+| `title-bar show did not produce a visible caption` / `title-bar show completed without a visible caption` | The readback after a show lacks `WS_BORDER` or `WS_DLGFRAME` | Retry `UI_ShowExcelUI`; if it persists, restart Excel |
+| `no active Excel Window owns the Ribbon; its state was not captured` | Capture found no active window for the Ribbon | Capture with a workbook window active |
 
 ---
 
@@ -132,11 +146,11 @@ The component cannot distinguish "another add-in changed my window" from "this h
 
 **Symptom** — `UI_ShowExcelUI` reports success but the title bar stays hidden.
 
-**Cause** — the show falls back to the full owned frame only when the baseline it would re-apply is all zero. Pre-release v1.1.0 builds lacked even that: if the first title-bar call after a VBA project reset was a *show* while the frame was already hidden, the module captured an all-zero baseline and the merge became a no-op. v1.1.0 as shipped restores the full owned frame in that case.
+**Cause** — up to v1.1.2, a show fell back to the full owned frame only when its baseline was all zero. Pre-release v1.1.0 builds lacked even that: if the first title-bar call after a VBA project reset was a *show* while the frame was already hidden, the module captured an all-zero baseline and the merge became a no-op. A baseline with some owned bits but not the complete caption (`WS_BORDER` and `WS_DLGFRAME` together) was re-applied and reported as success. A style with only one of the two bits has no caption bar.
 
-A baseline that has some owned bits but not the complete caption (`WS_BORDER` and `WS_DLGFRAME` together) is still re-applied as it is in v1.1.2, and the show reports success. A style with only one of the two bits has no caption bar. Tracked in [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6).
+**Fixed in v1.1.3** — a show uses the full owned frame for every baseline without the complete `WS_CAPTION` mask, and reports `TitleBar | title-bar show did not produce a visible caption` when the readback still lacks it ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)).
 
-**If you see it** — restart Excel. The window style belongs to the process and resets with it.
+**If you see it on v1.1.2** — upgrade all four `src/` modules. To recover immediately, restart Excel: the window style belongs to the process and resets with it.
 
 ---
 
@@ -150,7 +164,7 @@ A baseline that has some owned bits but not the complete caption (`WS_BORDER` an
 | A window opened after capture | Left unchanged — nothing was captured for it |
 | An element was unreadable at capture | Left alone — restore never writes an uncaptured value |
 | The captured title-bar window was closed | Reported as a `TitleBar` failure — never redirected |
-| The Ribbon was captured with a different window active | ⚠️ Applied to the **active** window — the one known non-identity-safe element |
+| The captured Ribbon window is closed or not active at restore | Reported as a `Ribbon` failure; nothing is written and no window is activated (in v1.1.2, applied to the active window) |
 
 Windows being **reordered** is *not* a cause. Restoration matches by retained object identity, not collection index. See [Snapshots](Snapshots).
 

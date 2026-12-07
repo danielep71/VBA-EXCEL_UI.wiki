@@ -57,7 +57,7 @@ UIWindowTargetScope
 Test_EXCEL_UI_RunReleaseCertification
 ```
 
-### 🔬 Focused runners
+### 🔬 Other runners
 
 ```vb
 Test_EXCEL_UI_RunAll
@@ -65,7 +65,10 @@ Test_EXCEL_UI_RunCore
 Test_EXCEL_UI_RunTitleBarOnly
 Test_EXCEL_UI_RunSnapshotIdentity
 Test_EXCEL_UI_RunTitleBarSdiIdentity
+Test_EXCEL_UI_RunAchievedStateVerification
 Test_EXCEL_UI_RunRibbonSdiProbe
+Test_EXCEL_UI_RunCertificationSelfTest
+Test_EXCEL_UI_RunOwnershipCleanupChecks
 ```
 
 ---

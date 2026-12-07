@@ -20,7 +20,7 @@ To use the demo, you either download the release asset or build it yourself from
 
 ## 🚀 Quick start
 
-Import **all six** modules into one project:
+Import the four `src/` modules, then the two demo modules, into one project:
 
 ```text
 src/M_EXCEL_UI_RUNTIME.bas
@@ -30,6 +30,8 @@ src/M_EXCEL_UI.bas
 demo/M_EXCEL_UI_DEMO.bas
 demo/M_DEMO_BUILDER.bas
 ```
+
+`demo/M_DEMO_CLEANUP_TESTS.bas` is the demo's optional cleanup harness; `tools\Sync-EXCEL_UI-VBA.cmd` imports all three demo modules in its demo configuration.
 
 Compile, then run:
 

@@ -12,7 +12,7 @@ Eight elements, three scope categories, and one distinction that is easy to get 
 
 | Element | Scope | Mechanism | `TargetScope` | Identity-safe restore | Reliability |
 |---|---|---|:---:|:---:|---|
-| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ❌ | ⚠️ Best effort |
+| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed | ⚠️ Best effort |
 | 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | n/a | ✅ Object model |
 | ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | n/a | ✅ Object model |
 | ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | n/a | ✅ Object model |
@@ -65,9 +65,9 @@ The only element without a plain Boolean property.
 **Measured behaviour.** Hiding the Ribbon while window A is active leaves A hidden and **B visible**. Showing it while B is active leaves B visible and A still hidden. A window created *after* a hide inherits the hidden state.
 
 > [!WARNING]
-> **Ribbon restoration is not identity-safe.** A snapshot captured while window A was active, then restored while window B is active, applies A's captured Ribbon value to **B** — and reports success. A is left unrestored.
+> **Ribbon restoration is not window-identity-safe.** In v1.1.2, a snapshot captured with window A active and restored with window B active applied A's value to **B** and reported success. From v1.1.3, capture records the window the Ribbon was read from. Restore writes the Ribbon only while that window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)).
 >
-> **Disposition update — 2026-10-28:** the no-activation, fail-closed correction belongs to v1.1.3 in [#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23) and remains open. Only optional activation is deferred to v1.2.0 in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44), because activation can change focus and fire caller events. Historical characterization: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+> Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44), because activation can change focus and fire your event handlers. Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 ### 🪟 Title Bar
 
@@ -78,7 +78,9 @@ The module claims exactly five `GWL_STYLE` bits — `WS_CAPTION`, `WS_SYSMENU`, 
 > [!WARNING]
 > It does **not** restore a whole previously captured style value. Doing so would overwrite unrelated style changes made later by Excel or another component. Every unrelated bit is preserved exactly.
 
-Unlike the Ribbon, the title bar **is** identity-safe on restore. `SetWindowLong` accepts an explicit handle, so a snapshot records the window a value was read from and writes back to that same window. If it has closed, restoration reports a failure naming it rather than writing elsewhere.
+Unlike the Ribbon, the title bar **is** identity-safe on restore. `SetWindowLong` accepts an explicit handle, so a snapshot records the window a value was read from and writes back to that same window. If it has closed, restoration reports a failure naming it rather than writing elsewhere. The snapshot keeps the Excel `Window` and the handle read from that same `Window`, and from v1.1.3 restore also refuses when they no longer agree.
+
+`WS_CAPTION` is the composite `WS_BORDER | WS_DLGFRAME`, and a title bar is visible only when both bits are set. From v1.1.3, every visibility read and every show tests `(style And WS_CAPTION) = WS_CAPTION`, and a show reports success only when a readback finds the complete mask. Otherwise it reports a `TitleBar` failure.
 
 Frame state is held **per window**, so operating on one workbook window never discards the baseline captured for another.
 
@@ -116,9 +118,9 @@ When something behaves unexpectedly, the scope category usually points at the ca
 | Whole Excel instance affected | Application-level property |
 | Some windows changed, others not | Target scope, or a per-window failure entry |
 | Ribbon changed on the wrong window | Expected — the Ribbon follows the active window |
-| Ribbon not restored after a window switch | The known Ribbon limitation above |
+| `Ribbon` failure reported on restore | The captured window is closed or not active; nothing was written |
 | Title bar changed on the wrong window | `UI_SetExcelUI` acts on the active window; restore does not |
-| `TitleBar` failure reported on restore | The captured window has closed — correct behaviour |
+| `TitleBar` failure reported on restore | The captured window has closed, or its retained `Window` no longer responds or reports another handle; nothing was written |
 | Frame looks wrong | WinAPI path, window state, desktop composition |
 
 Failure entries name the element and, for window-level work, the window:

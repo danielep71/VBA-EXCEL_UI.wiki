@@ -174,7 +174,7 @@ Public Sub RestoreExcelUI()
 End Sub
 ```
 
-Needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort: see [Troubleshooting](Troubleshooting#-title-bar-will-not-come-back) for the case where the title bar does not come back.
+Needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort: an element that does not come back is logged in the Immediate Window instead of being reported as shown.
 
 ---
 
@@ -224,7 +224,7 @@ End Sub
 ```
 
 > [!IMPORTANT]
-> Capture and restore with the **same window active** if the Ribbon matters to you. Snapshot restoration returns the title bar to its captured window, but the Ribbon goes to whichever window is active at restore time. See [Snapshots](Snapshots).
+> Restore with the **captured window active** if the Ribbon matters to you. Snapshot restoration returns the title bar to its captured window. The Ribbon has no window argument: from v1.1.3, restore writes it only while the captured window is active, and otherwise reports a `Ribbon` failure and writes nothing. See [Snapshots](Snapshots).
 
 ---
 
@@ -256,4 +256,4 @@ Public Sub RestoreAndReport()
 End Sub
 ```
 
-A `TitleBar` entry saying the captured window is no longer open is **expected** when that window has been closed — the component refuses to write the captured frame to a different window rather than doing it silently.
+A `TitleBar` entry saying the captured window is no longer open is **expected** when that window has been closed — the component refuses to write the captured frame to a different window rather than doing it silently. From v1.1.3, expect the same refusal when the captured `Window` reports a different handle (`captured title-bar Window/hWnd identity no longer matches`), and a `Ribbon` entry when the captured Ribbon window is closed or not active.

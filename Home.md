@@ -4,7 +4,7 @@
 
 **A structured Windows Excel UI controller for application-style workbooks**
 
-[![Excel VBA](https://img.shields.io/badge/Excel_VBA-32%20%2F%2064--bit-217346?style=for-the-badge&logo=microsoft-excel&logoColor=white)](https://github.com/danielep71/VBA-EXCEL_UI)
+[![Excel VBA](https://img.shields.io/badge/Excel_VBA-64--bit_Office-217346?style=for-the-badge&logo=microsoft-excel&logoColor=white)](https://github.com/danielep71/VBA-EXCEL_UI)
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](Title-Bar---WinAPI-Notes)
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=for-the-badge)](Installation)
 [![API](https://img.shields.io/badge/API-Backward_Compatible-6f42c1?style=for-the-badge)](Core-API)
@@ -22,7 +22,7 @@
 **VBA Excel UI** centralizes visibility control for the Excel shell behind one documented, fail-soft API — so a workbook can behave like a guided application instead of a spreadsheet with scattered `Application.Display…` calls.
 
 > [!IMPORTANT]
-> This wiki documents **v1.1.2**, which uses a **four-module production package**. Importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
+> This wiki documents **v1.1.3**. The component ships as a **four-module production package**: importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
 
 ---
 
@@ -32,7 +32,7 @@ Three different scopes are in play, and the distinction matters more than it fir
 
 | Surface | Scope | Mechanism | `TargetScope` | Identity-safe restore |
 |---|---|---|:---:|:---:|
-| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ❌ |
+| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed |
 | 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | n/a |
 | ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | n/a |
 | ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | n/a |
@@ -47,8 +47,8 @@ The Ribbon and the title bar look application-level because neither API accepts 
 
 They differ in how far the component can keep that promise:
 
-- 🪟 **Title bar** — a snapshot records the window a value came from and restores it *there*. If that window has closed, restoration reports a `TitleBar` failure naming it, rather than applying the value somewhere else.
-- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument, so restoring a snapshot applies the captured value to whichever window is active at that moment. Measured and documented in [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). v1.1.3 makes that restore fail closed, writing nothing when the captured window is not the active one ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)); optionally activating the captured window is a v1.2.0 feature ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
+- 🪟 **Title bar** — a snapshot records the Excel `Window` a value came from, together with the frame handle that `Window` reports, and restores the value to that frame. Restore refuses with a `TitleBar` failure, and writes nothing, when the captured window has closed, when the retained `Window` no longer responds, or when it no longer reports the captured handle. A handle alone is never accepted as the window's identity.
+- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument. In v1.1.2, restoring a snapshot applied the captured value to whichever window was active. From v1.1.3, the snapshot records the window the Ribbon was read from, and restore writes the Ribbon only while that window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window. Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
@@ -71,18 +71,44 @@ See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
 ---
 
-## ✨ What's new in v1.1.2
+## ✨ What's new in v1.1.3
+
+A **correctness and hardening release**. The supported public API is unchanged.
+
+| Change | Summary |
+|---|---|
+| 🎀 **Ribbon restore fails closed** | Restore writes the Ribbon only while the captured window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)). |
+| 🪟 **Paired title-bar identity** | The snapshot keeps the Excel `Window` and the handle read from that same `Window`. Restore refuses when they no longer agree ([#45](https://github.com/danielep71/VBA-EXCEL_UI/issues/45)). |
+| 🎯 **Active-frame check** | The title-bar wrappers and capture read the handle from the active Excel `Window`, and refuse, writing nothing, when no window is active or `Application.Hwnd` names another frame. |
+| 🗝️ **Registry generation identity** | Each frame-registry entry retains the Excel `Window` that owns its handle. Equal style bits are only a consistency check ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)). |
+| 🔠 **Complete caption mask** | A title bar counts as visible only when `WS_BORDER` and `WS_DLGFRAME` are both set. A show falls back to the full owned frame for any baseline without that mask, and reports success only when a readback confirms it ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). |
+| 🧾 **Failure-list contract** | The degradation contract is stated and tested: an `Empty` list with a non-zero `FailureCount` means the first entry could not be allocated ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)). |
+| 🖥️ **Confirmed quiet-update ownership** | The quiet-update scope claims a `ScreenUpdating` suppression only when a readback confirms it ([#26](https://github.com/danielep71/VBA-EXCEL_UI/issues/26)). |
+| 🔍 **WinAPI diagnostics** | Title-bar failures report the error their own API call left ([#27](https://github.com/danielep71/VBA-EXCEL_UI/issues/27)). |
+| ✅ **Certification** | Six units, a mandatory 62-case inventory ([#42](https://github.com/danielep71/VBA-EXCEL_UI/issues/42)), an itemized cleanup comparison with an explicit unverified list ([#35](https://github.com/danielep71/VBA-EXCEL_UI/issues/35)), and achieved-state readback after every write ([#28](https://github.com/danielep71/VBA-EXCEL_UI/issues/28)). |
+| 🧪 **Snapshot ownership** | Destructive test runners refuse, and keep, a caller-owned snapshot ([#43](https://github.com/danielep71/VBA-EXCEL_UI/issues/43)). |
+| 🧩 **Six test modules** | The single regression module is replaced by a harness and five suite modules. |
+
+> [!IMPORTANT]
+> Some failures are newly *observable* where v1.1.2 wrote to a window it could not identify or reported a show it had not achieved. See [Upgrading from v1.1.2](Installation#%EF%B8%8F-upgrading-from-v112). I certify releases on 64-bit Office only ([#51](https://github.com/danielep71/VBA-EXCEL_UI/issues/51)).
+
+---
+
+## 📦 What was new in v1.1.2
 
 A **correctness release**. The public API is unchanged. Every item was a mechanism that reported success, or the wrong failure, over work it had not done.
 
 | Change | Summary |
 |---|---|
-| 🗝️ **Frame entries are checked before reuse** | A window handle is not an identity. Windows reissues handles, so an entry claiming the frame is now checked against the owned bits this component last wrote before it is reused, and discarded when the live window contradicts them. *Incomplete: a reissued handle whose window carries the same owned bits still passes this check ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)).* |
+| 🗝️ **Frame entries are checked before reuse** | A window handle is not an identity. Windows reissues handles, so an entry claiming the frame is now checked against the owned bits this component last wrote before it is reused, and discarded when the live window contradicts them. *Incomplete: a reissued handle whose window carries the same owned bits still passed this check. Corrected in v1.1.3 ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)).* |
 | 🧾 **A failed certification raises** | The handler read `Err` after calling a logging routine that cleared it, so a failed run returned silently while its log line said FAIL. |
 | 🧹 **Cleanup compares, not asserts** | Cleanup required `ScreenUpdating = True` rather than the value the run started from, so a run started inside a quiet scope reported a leak that did not exist. |
 | 🔍 **Diagnostics keep their error** | `Demo_GetRuntimeErrorText` read `Err` after suppressing errors and described nothing. |
 | 🧰 **The formatter leaves literals alone** | `tools/reformat.py` rewrote text inside string literals, changing what a module printed rather than how it was laid out. It now ships with its own fixtures, run by CI. |
 | 🎯 **The gate reaches every case** | Two title-bar cases were registered only in the title-bar-only pack and had never run under release certification. |
+
+> [!NOTE]
+> Two v1.1.2 corrections were incomplete. Equal owned style bits could still let a reissued window handle reuse stale frame state: style equality is a consistency check, not proof of identity ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)). `Test_EXCEL_UI_RunCertificationSelfTest` refused a caller's snapshot, but its cleanup still cleared it ([#43](https://github.com/danielep71/VBA-EXCEL_UI/issues/43)). Both are corrected in v1.1.3.
 
 > [!IMPORTANT]
 > One behaviour is newly *observable*. While the component holds a frame hidden, a frame change made by Excel or another add-in now discards the stored baseline rather than being overridden by it: the next show adopts the live frame instead of restoring the one captured before the hide. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
@@ -128,7 +154,7 @@ UI_ResetExcelUIToSnapshot
 ```
 
 > [!TIP]
-> Lost? `UI_ShowExcelUI` asks every managed element to show and needs no snapshot. It is the recovery path after an interruption or a VBA reset, but it is best effort — see [Troubleshooting](Troubleshooting#-title-bar-will-not-come-back). Keep it reachable from the Quick Access Toolbar during development.
+> Lost? `UI_ShowExcelUI` asks every managed element to show and needs no snapshot. It is the recovery path after an interruption or a VBA reset, but it is best effort: when an element does not come back, it logs the failure instead of claiming success — for the title bar, a `TitleBar` entry. Keep it reachable from the Quick Access Toolbar during development.
 
 > [!WARNING]
 > `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active.
@@ -139,9 +165,7 @@ UI_ResetExcelUIToSnapshot
 
 ```text
 VBA-EXCEL_UI/
-├─ .github/
-│  └─ workflows/
-│     └─ static-checks.yml       CI gate, runs on every PR
+├─ .github/                      workflows, rulesets and templates
 ├─ src/
 │  ├─ M_EXCEL_UI.bas             public facade
 │  ├─ M_EXCEL_UI_RUNTIME.bas     shared host operations, diagnostics
@@ -149,21 +173,34 @@ VBA-EXCEL_UI/
 │  └─ M_EXCEL_UI_TITLEBAR.bas    WinAPI and owned style bits
 ├─ demo/
 │  ├─ M_EXCEL_UI_DEMO.bas
-│  └─ M_DEMO_BUILDER.bas
+│  ├─ M_DEMO_BUILDER.bas
+│  └─ M_DEMO_CLEANUP_TESTS.bas   demo cleanup harness
 ├─ test/
-│  └─ M_EXCEL_UI_REGRESSION_TESTS.bas
-├─ tools/
-│  ├─ reformat.py                house-style reformatter
-│  ├─ check_repo.py              static gate
-│  └─ public_api_manifest.txt    versioned public surface
+│  ├─ M_EXCEL_UI_TEST_HARNESS.bas
+│  ├─ M_EXCEL_UI_TEST_RUNTIME.bas
+│  ├─ M_EXCEL_UI_TEST_SNAPSHOT.bas
+│  ├─ M_EXCEL_UI_TEST_TITLEBAR.bas
+│  ├─ M_EXCEL_UI_TEST_ACHIEVED.bas
+│  └─ M_EXCEL_UI_TEST_CERTIFICATION.bas
+├─ tests/                        unit tests for the tools
+├─ tools/                        static gate, release tool, Windows workbook scripts
 ├─ docs/
+│  ├─ EXCEL_CERTIFICATION.md
+│  ├─ EXCEL_CHECKS.md
+│  ├─ GOVERNANCE.md
+│  ├─ ISSUE_LABELS.md
+│  ├─ REPOSITORY_STRUCTURE.md
 │  ├─ RIBBON_SDI_BEHAVIOR.md     measured Ribbon behaviour
-│  ├─ INDEPENDENT_CODE_REVIEW_V1.1.0_2026-08-19.md
-│  └─ INDEPENDENT_CODE_REVIEW_V1.1.1_2026-08-20.md
+│  ├─ VBA_CALL_CHECKER.md
+│  ├─ VBA_HOUSE_STYLE.md
+│  └─ WORKBOOK_SYNC.md
 ├─ CHANGELOG.md
 ├─ INSTALLATION.md
-└─ README.md
+├─ README.md
+└─ RELEASING.md
 ```
+
+The authoritative file list is [docs/REPOSITORY_STRUCTURE.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/REPOSITORY_STRUCTURE.md).
 
 > [!NOTE]
 > The macro-enabled demo workbook is **not** version-controlled. Tested builds are published as GitHub Release assets.

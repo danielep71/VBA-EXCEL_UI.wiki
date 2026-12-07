@@ -26,7 +26,7 @@ Holds **no** mutable state.
 
 Has **no** project-module dependency.
 
-It holds one piece of mutable state: a one-shot regression seam for failure-list growth. Everything else is stateless.
+Its only mutable state is three one-shot regression seams: failure-list growth, failure-list first allocation and the quiet-update scope. Everything else is stateless.
 
 > [!IMPORTANT]
 > The failure accumulator is reached **from error handlers**, so it is built so that the outputs which cannot fail happen before the ones that can. `Succeeded` is cleared and `FailureCount` incremented before any allocation is attempted, because a diagnostic that replaces the failure it was invoked to record is worse than no diagnostic at all.
@@ -39,7 +39,7 @@ Owns all snapshot state, the retained `Window` identities, the captured title-ba
 
 ### `M_EXCEL_UI_TITLEBAR` — WinAPI subsystem
 
-Owns every WinAPI declaration, the owned style-bit mask, and a **per-window frame registry** keyed by top-level handle. See **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
+Owns every WinAPI declaration, the owned style-bit mask, and a **per-window frame registry** keyed by top-level handle, in which each entry retains the Excel `Window` that owns the handle as its generation identity. See **[Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes)**.
 
 Has **no** project-module dependency — which is why it carries its own error-text builder rather than calling the runtime one. The duplication is the price of that isolation and is intentional.
 
@@ -47,7 +47,7 @@ Its surface is split deliberately: explicit-handle entry points for callers that
 
 | Form | Used by |
 |---|---|
-| `…ForHwnd` / `…ForHwndIfNeeded` | `M_EXCEL_UI_SNAPSHOT` — holds a captured target |
+| `UI_TryGetActiveFramePair`, `…ForHwnd` / `…ForHwndIfNeeded`, `UI_InternalIsTitleBarFrameAlive` | `M_EXCEL_UI_SNAPSHOT` — pairs the active `Window` with its handle at capture, then writes through the captured handle |
 | `UI_TryGetTitleBarVisible` / `UI_TrySetTitleBarVisibleIfNeeded` | `M_EXCEL_UI` — acts on the active window |
 
 ---
@@ -94,14 +94,15 @@ UI_ResetExcelUIToSnapshot  /  …_WithResult
         ▼
 UI_SnapshotRestoreCore
         │
-        ├─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame
+        ├─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame (Window/hWnd pair)
         │                        then UI_TrySetTitleBarVisibleForHwndIfNeeded
-        ├─ Ribbon            ──► UI_RuntimeTrySetRibbonVisibleIfNeeded   (active window)
+        ├─ Ribbon            ──► UI_SnapshotTryResolveRibbonWindow (captured window must be open and active)
+        │                        then UI_RuntimeTrySetRibbonVisibleIfNeeded
         ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
         └─ per window        ──► retained Window object, liveness-probed
 ```
 
-The apply path acts on the active window; the restore path acts on the **captured** window. Only the Ribbon cannot make that distinction, because no mechanism Excel exposes for it accepts a window.
+The apply path acts on the active window; the restore path acts on the **captured** window. The Ribbon has no window argument, so from v1.1.3 restore writes it only while the captured window is the active one, and otherwise reports a failure without activating anything.
 
 ---
 
@@ -122,7 +123,7 @@ Failure containment is layered:
 
 ## 🧰 Internal test seams
 
-Several members are `Public` solely for same-project regression access. `Option Private Module` keeps them out of the cross-project automation namespace. **Production code must not call them.** The two below shape the title-bar design; [Regression Tests](Regression-Tests#-test-seams) lists all of them.
+The `UI_Internal*` members of `M_EXCEL_UI_RUNTIME` and `M_EXCEL_UI_TITLEBAR` are `Public` only for same-project regression access; the one exception, `UI_InternalIsTitleBarFrameAlive`, is a liveness probe the snapshot engine uses. `Option Private Module` keeps them out of the cross-project automation namespace, and `tools/public_api_manifest.txt` tracks them under `[project-public]`, with no compatibility promise. **Production code must not call the seams.** The two below shape the title-bar design; [Regression Tests](Regression-Tests#-test-seams) lists all of them.
 
 | Seam | Purpose |
 |---|---|
