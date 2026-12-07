@@ -7,7 +7,7 @@
 Everything documented here lives in `M_EXCEL_UI.bas`, the public facade. The other three production modules are internal.
 
 > [!NOTE]
-> **Unchanged in v1.1.2.** No procedure, enum or parameter has been added, removed or renamed since v1.0.1. The corrective and correctness releases changed behaviour and diagnostics, not signatures — so no call site needs editing. The full public surface is recorded in [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and diffed by CI on every pull request.
+> **Unchanged since v1.1.0.** v1.1.0 added `UIWindowTargetScope`, the optional trailing `TargetScope` argument and the two snapshot `_WithResult` functions, marked 🆕 below. Nothing has been removed or renamed since v1.0.1. The corrective and correctness releases v1.1.1 and v1.1.2 changed behaviour and diagnostics, not signatures — so no call site needs editing. The full public surface is recorded in [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and diffed by CI on every pull request.
 
 ---
 
@@ -127,9 +127,12 @@ OK = UI_SetExcelUI_WithResult( _
         FailureList:=FailureList)
 
 If Not OK Then
-    For i = 1 To FailureCount
-        Debug.Print FailureList(i)
-    Next i
+    Debug.Print CStr(FailureCount) & " failure(s)"
+    If IsArray(FailureList) Then
+        For i = LBound(FailureList) To UBound(FailureList)
+            Debug.Print FailureList(i)
+        Next i
+    End If
 End If
 ```
 
@@ -139,6 +142,16 @@ End If
 | `False` | One or more failures recorded |
 | `FailureCount` | Number of recorded failures |
 | `FailureList` | Optional 1-based `String` array, `"Stage \| Detail"` |
+
+`FailureCount` is authoritative and `FailureList` is best effort. Read them together, and loop over the list's own bounds, never up to `FailureCount`:
+
+| `FailureCount` | `FailureList` | Meaning |
+|---|---|---|
+| `0` | `Empty` | No failure was recorded |
+| Greater than `0` | `Empty` | The first entry could not be allocated |
+| Greater than the number of entries | Array | The list could not grow; its last entry was replaced by a `Diagnostics \| failure list could not be grown; …` marker |
+
+Under real memory exhaustion even that marker can be lost. The count is the reliable signal.
 
 > [!TIP]
 > `FailureList` is populated **only** when you supply the argument. Omit it if you only need the count.

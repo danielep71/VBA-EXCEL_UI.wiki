@@ -31,7 +31,7 @@ It holds one piece of mutable state: a one-shot regression seam for failure-list
 > [!IMPORTANT]
 > The failure accumulator is reached **from error handlers**, so it is built so that the outputs which cannot fail happen before the ones that can. `Succeeded` is cleared and `FailureCount` incremented before any allocation is attempted, because a diagnostic that replaces the failure it was invoked to record is worse than no diagnostic at all.
 >
-> `FailureCount` is therefore authoritative and `FailureList` is best effort. They can disagree — but never silently: a `Diagnostics` marker is written into an existing slot when the list cannot grow, because reporting an allocation failure must not itself allocate.
+> `FailureCount` is therefore authoritative and `FailureList` is best effort. They can disagree. When the list cannot grow, a `Diagnostics` marker replaces the last existing entry, because reporting an allocation failure must not itself allocate. When not even the first entry can be allocated there is no slot to mark, so the list stays `Empty` while `FailureCount` still counts every failure. Neither case guarantees diagnostic text when Excel is out of memory; the count is the reliable signal.
 
 ### `M_EXCEL_UI_SNAPSHOT` — snapshot subsystem
 
@@ -94,11 +94,11 @@ UI_ResetExcelUIToSnapshot  /  …_WithResult
         ▼
 UI_SnapshotRestoreCore
         │
-        ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
+        ├─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame
+        │                        then UI_TrySetTitleBarVisibleForHwndIfNeeded
         ├─ Ribbon            ──► UI_RuntimeTrySetRibbonVisibleIfNeeded   (active window)
-        ├─ per window        ──► retained Window object, liveness-probed
-        └─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame
-                                 then UI_TrySetTitleBarVisibleForHwndIfNeeded
+        ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
+        └─ per window        ──► retained Window object, liveness-probed
 ```
 
 The apply path acts on the active window; the restore path acts on the **captured** window. Only the Ribbon cannot make that distinction, because no mechanism Excel exposes for it accepts a window.
@@ -122,7 +122,7 @@ Failure containment is layered:
 
 ## 🧰 Internal test seams
 
-Two members are `Public` solely for same-project regression access. `Option Private Module` keeps them out of the cross-project automation namespace. **Production code must not call them.**
+Several members are `Public` solely for same-project regression access. `Option Private Module` keeps them out of the cross-project automation namespace. **Production code must not call them.** The two below shape the title-bar design; [Regression Tests](Regression-Tests#-test-seams) lists all of them.
 
 | Seam | Purpose |
 |---|---|

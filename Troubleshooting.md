@@ -16,7 +16,7 @@
 UI_ShowExcelUI
 ```
 
-It shows every managed element, needs no snapshot, and works from any state — including after a VBA project reset, when the snapshot is gone.
+It asks every managed element to show and needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort: a title-bar show can report success without bringing the caption back — see [Title bar will not come back](#-title-bar-will-not-come-back).
 
 If the module is not currently importable — for example a broken project state — restart Excel. The window style belongs to the process and resets with it.
 
@@ -87,7 +87,7 @@ TitleBar | captured title-bar window is no longer open; no state was applied
 
 The component cannot distinguish "another add-in changed my window" from "this handle now names a different window". Applying a stale baseline to an unrelated window is the worse of the two failures, so it does neither.
 
-**Fix** — if you need the pre-hide frame back exactly, capture a snapshot before hiding and restore it, rather than relying on the internal baseline. `UI_ShowExcelUI` guarantees the title bar is visible, not that it is byte-identical to what you had.
+**Fix** — if you need specific frame bits back, set them yourself after the show. A snapshot does not help here: it records only whether the title bar was visible, and restores it through the same frame registry as a show. `UI_ShowExcelUI` asks for a visible title bar; it does not promise the frame you had before the hide, and it can report success without a complete caption (see [Title bar will not come back](#-title-bar-will-not-come-back)).
 
 > [!NOTE]
 > Upgrading from v1.1.1 and seeing this for the first time is expected. The previous build re-applied its stored baseline over whatever the window actually carried. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
@@ -132,11 +132,11 @@ The component cannot distinguish "another add-in changed my window" from "this h
 
 **Symptom** — `UI_ShowExcelUI` reports success but the title bar stays hidden.
 
-**Cause** — this was a defect in pre-release v1.1.0 builds. If the first title-bar call after a VBA project reset was a *show* while the frame was already hidden, the module captured an all-zero baseline and the merge became a no-op.
+**Cause** — the show falls back to the full owned frame only when the baseline it would re-apply is all zero. Pre-release v1.1.0 builds lacked even that: if the first title-bar call after a VBA project reset was a *show* while the frame was already hidden, the module captured an all-zero baseline and the merge became a no-op. v1.1.0 as shipped restores the full owned frame in that case.
 
-**Fixed in v1.1.0 as shipped.** A show with no captured baseline now restores the full owned frame.
+A baseline that has some owned bits but not the complete caption (`WS_BORDER` and `WS_DLGFRAME` together) is still re-applied as it is in v1.1.2, and the show reports success. A style with only one of the two bits has no caption bar. Tracked in [#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6).
 
-**If you see it** — you are running an intermediate build. Update `M_EXCEL_UI_TITLEBAR.bas` to the released version. To recover immediately, restart Excel.
+**If you see it** — restart Excel. The window style belongs to the process and resets with it.
 
 ---
 

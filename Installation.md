@@ -98,7 +98,7 @@ The single-module installation must be **replaced**, not supplemented:
 3. Recompile.
 
 > [!NOTE]
-> No caller code changes. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.2. Existing calls compile and behave identically.
+> No call site needs editing. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved through v1.1.2; v1.1.0 only added members. Some behaviour is newly observable, though — for example a `TitleBar` failure where an earlier build wrote to the wrong window. Review the upgrade notes below and re-validate: a clean compile does not prove that nothing changed.
 
 ---
 
@@ -125,7 +125,7 @@ Two behaviours become newly observable:
 | Change | What you may see |
 |---|---|
 | Identity-safe title bar | A `TitleBar` failure where the previous build silently wrote to whichever window was active |
-| Best-effort failure list | `FailureList` may hold fewer entries than `FailureCount` under memory pressure, marked by a `Diagnostics` entry |
+| Best-effort failure list | `FailureList` may hold fewer entries than `FailureCount` under memory pressure. A `Diagnostics` marker replaces the last entry when the list cannot grow; when the first entry cannot be allocated, the list stays `Empty` |
 
 Neither requires a code change. Both are described in the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 

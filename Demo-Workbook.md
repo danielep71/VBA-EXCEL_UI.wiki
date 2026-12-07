@@ -55,24 +55,23 @@ Demo_CreateDemoSheet
 | `Demo_PresetKiosk` | Kiosk selection profile |
 | `Demo_PresetAnalyst` | Analyst selection profile |
 | `Demo_PresetMinimal` | Minimal selection profile |
-
-> [!WARNING]
-> **The preset controls are known not to work** in the published demo workbook, and the demo does not yet exercise the v1.1.0 or v1.1.1 headline features — window targeting, structured `*_WithResult` diagnostics, the snapshot lifecycle, or multi-window behaviour.
->
-> A rebuilt demo is scheduled for v1.2.0. Until then, the [Examples](Examples) page is the accurate reference for what the component does.
 | `Demo_CaptureUIState` | Capture the managed baseline |
 | `Demo_ResetUIToCapturedState` | Restore the captured baseline |
+
+> [!WARNING]
+> The published demo workbook is not a behavioural reference. Its worksheet controls can lag the demo source, and the demo does not exercise window targeting, the structured `*_WithResult` diagnostics or multi-window behaviour.
+>
+> A rebuilt demo is scheduled for v1.2.0. Until then, the [Examples](Examples) page is the accurate reference for what the component does.
 
 ---
 
 ## ☑️ Check box names
 
-| Application-level | Window-level |
-|---|---|
-| `chkRibbon` | `chkHeadings` |
-| `chkStatusBar` | `chkWorkbookTabs` |
-| `chkScrollBars` | `chkGridlines` |
-| `chkFormulaBar` | `chkTitleBar` |
+| Application | Active window | Window (targetable) |
+|---|---|---|
+| `chkStatusBar` | `chkRibbon` | `chkHeadings` |
+| `chkScrollBars` | `chkTitleBar` | `chkWorkbookTabs` |
+| `chkFormulaBar` | | `chkGridlines` |
 
 Both Forms and ActiveX check boxes are supported when reading and writing.
 

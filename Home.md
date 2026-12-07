@@ -77,7 +77,7 @@ A **correctness release**. The public API is unchanged. Every item was a mechani
 
 | Change | Summary |
 |---|---|
-| 🗝️ **Frame entries must prove themselves** | A window handle is not an identity. Windows reissues handles, so an entry claiming the frame is now checked against the live window before it is reused, and discarded when it cannot be proved. |
+| 🗝️ **Frame entries are checked before reuse** | A window handle is not an identity. Windows reissues handles, so an entry claiming the frame is now checked against the owned bits this component last wrote before it is reused, and discarded when the live window contradicts them. *Incomplete: a reissued handle whose window carries the same owned bits still passes this check ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)).* |
 | 🧾 **A failed certification raises** | The handler read `Err` after calling a logging routine that cleared it, so a failed run returned silently while its log line said FAIL. |
 | 🧹 **Cleanup compares, not asserts** | Cleanup required `ScreenUpdating = True` rather than the value the run started from, so a run started inside a quiet scope reported a leak that did not exist. |
 | 🔍 **Diagnostics keep their error** | `Demo_GetRuntimeErrorText` read `Err` after suppressing errors and described nothing. |
@@ -104,7 +104,7 @@ A **corrective release**. The public API is unchanged — no procedure, enum or 
 | ⚙️ **Automated checks** | The first CI status check this repository has carried. |
 
 > [!NOTE]
-> Two behaviours are newly *observable* to existing callers: a `TitleBar` failure can be reported where the previous build silently wrote to the wrong window, and `FailureList` may hold fewer entries than `FailureCount` under memory pressure — marked by a `Diagnostics` entry. Both are described in the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+> Two behaviours are newly *observable* to existing callers: a `TitleBar` failure can be reported where the previous build silently wrote to the wrong window, and `FailureList` may hold fewer entries than `FailureCount` under memory pressure. When the list cannot grow, its last entry is replaced by a `Diagnostics` marker; when not even the first entry can be allocated, the list stays `Empty`. `FailureCount` is the reliable signal. Both are described in the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 Every public member from v1.0.1 is still preserved. **No migration is required**, but all four `src/` modules must be replaced together — the boundaries between them changed at v1.1.0.
 
@@ -128,7 +128,7 @@ UI_ResetExcelUIToSnapshot
 ```
 
 > [!TIP]
-> Lost? `UI_ShowExcelUI` shows every managed element and needs no snapshot. It is the emergency recovery path — keep it reachable from the Quick Access Toolbar during development.
+> Lost? `UI_ShowExcelUI` asks every managed element to show and needs no snapshot. It is the recovery path after an interruption or a VBA reset, but it is best effort — see [Troubleshooting](Troubleshooting#-title-bar-will-not-come-back). Keep it reachable from the Quick Access Toolbar during development.
 
 > [!WARNING]
 > `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active.

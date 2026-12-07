@@ -99,9 +99,12 @@ OK = UI_SetExcelUI_WithResult( _
         FailureList:=FailureList)
 
 If Not OK Then
-    For i = 1 To FailureCount
-        Debug.Print FailureList(i)
-    Next i
+    Debug.Print CStr(FailureCount) & " failure(s)"
+    If IsArray(FailureList) Then
+        For i = LBound(FailureList) To UBound(FailureList)
+            Debug.Print FailureList(i)
+        Next i
+    End If
 End If
 ```
 
@@ -171,7 +174,7 @@ Public Sub RestoreExcelUI()
 End Sub
 ```
 
-Works from any state and needs no snapshot — including after a VBA project reset, when the snapshot is gone.
+Needs no snapshot, so it also works after a VBA project reset, when the snapshot is gone. It is best effort: see [Troubleshooting](Troubleshooting#-title-bar-will-not-come-back) for the case where the title bar does not come back.
 
 ---
 

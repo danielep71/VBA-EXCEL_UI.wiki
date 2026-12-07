@@ -30,11 +30,11 @@ Each element accepts `UI_Show`, `UI_Hide` or `UI_LeaveUnchanged`, so you change 
 
 ## Do I need to change my v1.0.1 code?
 
-No. Every public procedure, enum member, parameter order and default is preserved. Existing calls compile and behave identically. `TargetScope` was added as an optional trailing parameter specifically so positional callers stay valid.
+No. Every public procedure, enum member, parameter order and default is preserved, so existing calls compile unchanged. `TargetScope` was added as an optional trailing parameter specifically so positional callers stay valid. Some behaviour is newly observable, though — for example a `TitleBar` failure where an earlier build wrote to the wrong window — so re-validate after upgrading. See [Installation](Installation).
 
 ## What is new in v1.1.2?
 
-A correctness release with **no public API change**. Frame state is no longer reused on a window handle alone, since Windows reissues handles once a window closes; a failed release certification now reaches its caller instead of returning silently; cleanup is judged against the state the run started from; a runtime-error diagnostic no longer loses the error it was describing; the house-style formatter no longer rewrites text inside string literals; and two title-bar cases that had never run under the release gate now do. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+A correctness release with **no public API change**. Frame state the component claims is no longer reused on a window handle alone, since Windows reissues handles once a window closes — although a reissued handle whose window carries the same owned bits still passes the check ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)); a failed release certification now reaches its caller instead of returning silently; cleanup is judged against the state the run started from; a runtime-error diagnostic no longer loses the error it was describing; the house-style formatter no longer rewrites text inside string literals; and two title-bar cases that had never run under the release gate now do. See the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 One behaviour is newly observable: while the component holds a frame hidden, a change made by Excel or another add-in discards the stored baseline, so a later show adopts the live frame rather than restoring the captured one.
 
@@ -94,7 +94,7 @@ Published as a **GitHub Release asset**, not version-controlled. The demo *sourc
 
 ## Which modules do I need for the tests?
 
-All four `src/` modules plus `test/M_EXCEL_UI_REGRESSION_TESTS.bas`. The harness calls the public API and two internal test seams.
+All four `src/` modules plus `test/M_EXCEL_UI_REGRESSION_TESTS.bas`. The harness calls the public API, the internal test seams listed on [Regression Tests](Regression-Tests#-test-seams) and a few project-internal helpers.
 
 ## Does it work on Mac?
 

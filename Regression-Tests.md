@@ -68,7 +68,7 @@ The runner also:
 
 ```vb
 Test_EXCEL_UI_RunReleaseCertification  'the release gate — run this to certify
-Test_EXCEL_UI_RunAll                   'interactive, non-destructive
+Test_EXCEL_UI_RunAll                   'interactive; opens and closes temporary windows
 Test_EXCEL_UI_RunCore                  'everything except the title-bar pack
 Test_EXCEL_UI_RunTitleBarOnly          'the five title-bar cases
 Test_EXCEL_UI_RunSnapshotIdentity      'focused identity-safe restoration
@@ -78,7 +78,7 @@ Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches 
 ```
 
 > [!IMPORTANT]
-> `Test_EXCEL_UI_RunAll` is **not** the release gate. It executes no multi-window case and produces no machine-readable evidence, so a green `RunAll` cannot distinguish a complete pass from a partial one. It remains the right runner while iterating.
+> `Test_EXCEL_UI_RunAll` is **not** the release gate. It runs neither the snapshot-identity nor the two-window title-bar identity unit, skips the snapshot cases when a snapshot already exists, and produces no machine-readable evidence, so a green `RunAll` cannot distinguish a complete pass from a partial one. It remains the right runner while iterating.
 
 **While developing**, use the narrowest runner that covers your change, then certify before opening a pull request. Follow either with a manual `UI_HideExcelUI` / `UI_ShowExcelUI` recovery check and a capture / hide / reset check.
 
@@ -86,7 +86,7 @@ Test_EXCEL_UI_RunCertificationSelfTest 'asserts a certification failure reaches 
 > Run `Test_EXCEL_UI_RunTitleBarOnly` first in a **fresh Excel session** when investigating title-bar behaviour, so the subsystem starts with no captured baseline.
 
 > [!WARNING]
-> `Test_EXCEL_UI_RunTitleBarSdiIdentity`, `Test_EXCEL_UI_RunRibbonSdiProbe` and the certification runner all **create and close temporary workbooks**. Save unsaved work first.
+> `Test_EXCEL_UI_RunAll`, `Test_EXCEL_UI_RunCore`, `Test_EXCEL_UI_RunSnapshotIdentity`, `Test_EXCEL_UI_RunTitleBarSdiIdentity`, `Test_EXCEL_UI_RunRibbonSdiProbe` and the certification runner all **create and close temporary windows or workbooks**. Save unsaved work first.
 
 ---
 

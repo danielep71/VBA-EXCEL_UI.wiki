@@ -99,12 +99,12 @@ Operating on one workbook window no longer discards the baseline captured for an
 
 Windows reissues a window handle once the window holding it has closed, and `IsWindow` answers for whichever window holds it **now**. So liveness cannot separate a reissued handle from the original window, and a handle match on its own is not evidence that an entry describes the window in front of it.
 
-`LastWrittenBits` is what makes an entry provable. An entry that **claims** the frame — because this component hid it, or still owes it a repaint — must still find those bits on the live window before it is reused. When it cannot, the entry is evidence about some other window: it is discarded, and this window is treated as one the component has never touched.
+`LastWrittenBits` is the check an entry must pass. An entry that **claims** the frame — because this component hid it, or still owes it a repaint — must still find those bits on the live window before it is reused. When it cannot, the entry is evidence about some other window: it is discarded, and this window is treated as one the component has never touched. The check is partial: a window that inherited a closed window's handle and happens to carry the same owned bits passes it. Equal bits are a consistency check, not proof of identity ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)).
 
 An entry that claims nothing needs no proof. Its baseline is recaptured from the live bits before anything is restored from it, so a reissued handle inherits no stale value through it.
 
 > [!NOTE]
-> There is no free identity token for a top-level window. `SetProp` would give one, at the cost of writing to a window this module does not own and cannot clean up on destruction. One layer up, the snapshot engine holds a retained `Window` object instead — while that object is alive, its handle cannot have been reissued.
+> There is no free identity token for a top-level window. `SetProp` would give one, at the cost of writing to a window this module does not own and cannot clean up on destruction. One layer up, the snapshot engine also retains the captured `Window` object. In v1.1.2 it checks that object and the handle separately, not as a pair — see [Snapshots](Snapshots).
 
 ### The self-healing baseline
 
@@ -150,9 +150,12 @@ The outstanding repaint is recorded against that window as `RefreshPending` and 
 The captured baseline lives in module memory. The window style does not — it belongs to the running Excel process and survives a VBA project reset.
 
 > [!NOTE]
-> When a **show** is requested and **no baseline was ever captured** for that window, the module restores the **full owned frame** rather than re-applying whatever bits are currently set.
+> When a **show** would re-apply an **all-zero** owned-bit baseline, the module restores the **full owned frame** instead.
 
-Without that fallback, a show issued after a project reset while the frame was already hidden would capture an all-zero baseline, merge it, find nothing to change, and report success — leaving the title bar hidden with no way back through the public API. The fallback is what keeps `UI_ShowExcelUI` a real recovery path.
+That is the case after a project reset: a show issued while the frame was already hidden would capture an all-zero baseline, merge it, find nothing to change, and report success — leaving the title bar hidden with no way back through the public API. The fallback closes that case.
+
+> [!WARNING]
+> The fallback covers an all-zero baseline only. `WS_CAPTION` is the composite `WS_BORDER | WS_DLGFRAME`, and v1.1.2 reads a frame as visible when either bit is set. A non-zero baseline without the complete caption — left, for example, by another component changing the frame — is re-applied as it is, and the show reports success while no caption bar appears ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). If that happens, restart Excel: the window style belongs to the process and resets with it.
 
 ---
 
