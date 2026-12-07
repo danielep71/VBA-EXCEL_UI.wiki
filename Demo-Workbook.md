@@ -59,7 +59,7 @@ Demo_CreateDemoSheet
 | `Demo_ResetUIToCapturedState` | Restore the captured baseline |
 
 > [!WARNING]
-> The published demo workbook is not a behavioural reference. Its worksheet controls can lag the demo source, and the demo does not exercise window targeting, the structured `*_WithResult` diagnostics or multi-window behaviour.
+> The published demo workbook is not a behavioural reference. Its worksheet controls can lag the demo source, including the preset buttons ([#22](https://github.com/danielep71/VBA-EXCEL_UI/issues/22)), and the demo does not exercise window targeting, the structured `*_WithResult` diagnostics or multi-window behaviour.
 >
 > A rebuilt demo is scheduled for v1.2.0. Until then, the [Examples](Examples) page is the accurate reference for what the component does.
 
