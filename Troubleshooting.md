@@ -50,7 +50,7 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 
 **Work around it** by capturing and restoring with the same window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each.
 
-Measured behaviour and the planned fix: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+Measured behaviour: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). v1.1.3 makes a snapshot restore fail closed when the captured window is not the active one ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)); optionally activating the captured window is a v1.2.0 feature ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
 
 ---
 

@@ -48,7 +48,7 @@ The Ribbon and the title bar look application-level because neither API accepts 
 They differ in how far the component can keep that promise:
 
 - 🪟 **Title bar** — a snapshot records the window a value came from and restores it *there*. If that window has closed, restoration reports a `TitleBar` failure naming it, rather than applying the value somewhere else.
-- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument, so restoring a snapshot applies the captured value to whichever window is active at that moment. Measured and documented in [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md); the fix is tracked for v1.2.0.
+- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument, so restoring a snapshot applies the captured value to whichever window is active at that moment. Measured and documented in [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). v1.1.3 makes that restore fail closed, writing nothing when the captured window is not the active one ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)); optionally activating the captured window is a v1.2.0 feature ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
 
 See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
