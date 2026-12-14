@@ -85,7 +85,7 @@ A **correctness and hardening release**. The supported public API is unchanged.
 | 🧾 **Failure-list contract** | The degradation contract is stated and tested: an `Empty` list with a non-zero `FailureCount` means the first entry could not be allocated ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)). |
 | 🖥️ **Confirmed quiet-update ownership** | The quiet-update scope claims a `ScreenUpdating` suppression only when a readback confirms it ([#26](https://github.com/danielep71/VBA-EXCEL_UI/issues/26)). |
 | 🔍 **WinAPI diagnostics** | Title-bar failures report the error their own API call left ([#27](https://github.com/danielep71/VBA-EXCEL_UI/issues/27)). |
-| ✅ **Certification** | Six units, a mandatory 62-case inventory ([#42](https://github.com/danielep71/VBA-EXCEL_UI/issues/42)), an itemized cleanup comparison with an explicit unverified list ([#35](https://github.com/danielep71/VBA-EXCEL_UI/issues/35)), and achieved-state readback after every write ([#28](https://github.com/danielep71/VBA-EXCEL_UI/issues/28)). |
+| ✅ **Certification** | Six units, a mandatory 63-case inventory ([#42](https://github.com/danielep71/VBA-EXCEL_UI/issues/42)), an itemized cleanup comparison with an explicit unverified list ([#35](https://github.com/danielep71/VBA-EXCEL_UI/issues/35)), and achieved-state readback after every write ([#28](https://github.com/danielep71/VBA-EXCEL_UI/issues/28)). |
 | 🧪 **Snapshot ownership** | Destructive test runners refuse, and keep, a caller-owned snapshot ([#43](https://github.com/danielep71/VBA-EXCEL_UI/issues/43)). |
 | 🧩 **Six test modules** | The single regression module is replaced by a harness and five suite modules. |
 

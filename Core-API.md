@@ -153,6 +153,8 @@ End If
 
 Under real memory exhaustion even that marker can be lost. The count is the reliable signal.
 
+Declare `FailureList` as `Variant`. A variable of another type that cannot take the list, such as a `String` or a `Long`, is left as it was: the call returns `False` and counts the list it could not deliver as one more failure ([#276](https://github.com/danielep71/VBA-EXCEL_UI/issues/276)).
+
 > [!TIP]
 > `FailureList` is populated **only** when you supply the argument. Omit it if you only need the count.
 

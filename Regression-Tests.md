@@ -46,7 +46,7 @@ RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK
 | `TitleBarSdiIdentity` | live | 6 |
 | `AchievedStateVerification` | live | 8 |
 
-The two isolated units call certification themselves, so each runs once before the live record opens and is recorded afterwards. [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json) (version 2) lists the 62 mandatory cases.
+The two isolated units call certification themselves, so each runs once before the live record opens and is recorded afterwards. [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json) (version 3) lists the 63 mandatory cases.
 
 **All four numbers matter.** `failed=0` on its own is not a pass:
 
@@ -60,7 +60,7 @@ The two isolated units call certification themselves, so each runs once before t
 Completeness and correctness are separate axes on purpose. A run that skipped a mandatory unit is not a pass, whatever the assertions that did execute reported.
 
 > [!WARNING]
-> **None of the four counters says which cases ran.** `units=6 failed=0 skipped=0` says how the dispatched units ended. It does not say that the cases a release needs were present, unique and executed. Certification therefore also compares the 62 cases the manifest expects with the cases that ran. Each difference is an inventory finding (`missing`, `noStart`, `duplicate`, `noResult` or `unexpected`). Any finding, or a comparison that could not run, makes the run `FAIL | INCOMPLETE`, even when every assertion passed. So does a run that could not record a unit, a skip or a cleanup finding. Before v1.1.3 there was no inventory. Until v1.1.2, two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so the same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1.
+> **None of the four counters says which cases ran.** `units=6 failed=0 skipped=0` says how the dispatched units ended. It does not say that the cases a release needs were present, unique and executed. Certification therefore also compares the 63 cases the manifest expects with the cases that ran. Each difference is an inventory finding (`missing`, `noStart`, `duplicate`, `noResult` or `unexpected`). Any finding, or a comparison that could not run, makes the run `FAIL | INCOMPLETE`, even when every assertion passed. So does a run that could not record a unit, a skip or a cleanup finding. Before v1.1.3 there was no inventory. Until v1.1.2, two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so the same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1.
 
 The runner also:
 

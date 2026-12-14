@@ -34,7 +34,7 @@ No. Every public procedure, enum member, parameter order and default is preserve
 
 ## What is new in v1.1.3?
 
-A correctness and hardening release with **no supported API change**. Ribbon restore fails closed instead of writing to another window; the title-bar snapshot pairs the captured `Window` with the handle it reports; each frame-registry entry retains its owning `Window` as a generation identity; a title bar counts as visible only with the complete `WS_CAPTION` mask, and every show reads it back; the failure-list degradation contract is stated and tested; destructive test runners keep a caller-owned snapshot; and release certification gains six units, a 62-case inventory, an itemized cleanup comparison and achieved-state readback. See [Home](Home) and the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
+A correctness and hardening release with **no supported API change**. Ribbon restore fails closed instead of writing to another window; the title-bar snapshot pairs the captured `Window` with the handle it reports; each frame-registry entry retains its owning `Window` as a generation identity; a title bar counts as visible only with the complete `WS_CAPTION` mask, and every show reads it back; the failure-list degradation contract is stated and tested; destructive test runners keep a caller-owned snapshot; and release certification gains six units, a 63-case inventory, an itemized cleanup comparison and achieved-state readback. See [Home](Home) and the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 ## What was new in v1.1.2?
 
@@ -66,7 +66,7 @@ The **Ribbon is the exception**. Nothing Excel exposes for it accepts a window. 
 Test_EXCEL_UI_RunReleaseCertification
 ```
 
-One runner, one verdict, plus a JSON document and text report written to `%TEMP%`. All four counters matter — `failed=0` alone is not a pass. A pass is `RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK` with an exact case inventory: all 62 mandatory cases started once and passed. I accept certification from 64-bit Office only. See [Regression Tests](Regression-Tests).
+One runner, one verdict, plus a JSON document and text report written to `%TEMP%`. All four counters matter — `failed=0` alone is not a pass. A pass is `RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK` with an exact case inventory: all 63 mandatory cases started once and passed. I accept certification from 64-bit Office only. See [Regression Tests](Regression-Tests).
 
 ## Do snapshots survive closing Excel?
 
