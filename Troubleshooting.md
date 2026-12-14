@@ -1,7 +1,7 @@
 # 🧯 Troubleshooting
 
 [![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
 > Recovery is best effort. In v1.1.2, a same-style recycled window handle could reuse stale frame state, and `UI_ShowExcelUI` could report success over a baseline without a complete caption. From v1.1.3, registry entries carry a `Window` generation identity ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)), and every title-bar show reads the complete `WS_CAPTION` mask back before it reports success ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).

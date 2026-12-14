@@ -2,7 +2,7 @@
 
 [![Members](https://img.shields.io/badge/Public_Members-12-217346?style=flat-square)](#-public-surface)
 [![Compatibility](https://img.shields.io/badge/v1.0.1_calls-unchanged-2ea44f?style=flat-square)](#-backward-compatibility)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Everything documented here lives in `M_EXCEL_UI.bas`, the public facade. The other three production modules are internal.
 

@@ -3,7 +3,7 @@
 [![Runners](https://img.shields.io/badge/runners-10-0969da?style=flat-square)](#-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.2-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Six optional modules in `test/`, imported after the four production modules in this order: `M_EXCEL_UI_TEST_HARNESS`, `M_EXCEL_UI_TEST_RUNTIME`, `M_EXCEL_UI_TEST_SNAPSHOT`, `M_EXCEL_UI_TEST_TITLEBAR`, `M_EXCEL_UI_TEST_ACHIEVED`, `M_EXCEL_UI_TEST_CERTIFICATION`. None is required by production code.
 
