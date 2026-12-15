@@ -31,7 +31,7 @@ Its only mutable state is three one-shot regression seams: failure-list growth, 
 > [!IMPORTANT]
 > The failure accumulator is reached **from error handlers**, so it is built so that the outputs which cannot fail happen before the ones that can. `Succeeded` is cleared and `FailureCount` incremented before any allocation is attempted, because a diagnostic that replaces the failure it was invoked to record is worse than no diagnostic at all.
 >
-> `FailureCount` is therefore authoritative and `FailureList` is best effort. They can disagree. When the list cannot grow, a `Diagnostics` marker replaces the last existing entry, because reporting an allocation failure must not itself allocate. When not even the first entry can be allocated there is no slot to mark, so the list stays `Empty` while `FailureCount` still counts every failure. Neither case guarantees diagnostic text when Excel is out of memory; the count is the reliable signal.
+> `FailureCount` is therefore authoritative and `FailureList` is best effort. They can disagree. When the list cannot grow, a `Diagnostics` marker replaces the last existing entry in place, without copying the list, because reporting an allocation failure must not itself allocate ([#277](https://github.com/danielep71/VBA-EXCEL_UI/issues/277)). When not even the first entry can be allocated there is no slot to mark, so the list stays `Empty` while `FailureCount` still counts every failure. Neither case guarantees diagnostic text when Excel is out of memory; the count is the reliable signal.
 
 ### `M_EXCEL_UI_SNAPSHOT` — snapshot subsystem
 

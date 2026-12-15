@@ -143,15 +143,17 @@ End If
 | `FailureCount` | Number of recorded failures |
 | `FailureList` | Optional 1-based `String` array, `"Stage \| Detail"` |
 
-`FailureCount` is authoritative and `FailureList` is best effort. Read them together, and loop over the list's own bounds, never up to `FailureCount`:
+`FailureCount` is authoritative and `FailureList` is best effort. Both are cleared on entry. When you pass `FailureList`, read them together, and loop over the list's own bounds, never up to `FailureCount`:
 
 | `FailureCount` | `FailureList` | Meaning |
 |---|---|---|
 | `0` | `Empty` | No failure was recorded |
-| Greater than `0` | `Empty` | The first entry could not be allocated |
+| Greater than `0` | `Empty` | The first entry could not be allocated or delivered, so no failure is listed ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)) |
 | Greater than the number of entries | Array | The list could not grow; its last entry was replaced by a `Diagnostics \| failure list could not be grown; …` marker |
 
-Under real memory exhaustion even that marker can be lost. The count is the reliable signal.
+The marker is written in place into a slot that already exists, without copying the list ([#277](https://github.com/danielep71/VBA-EXCEL_UI/issues/277)). Composing its text still needs one short string, so under real memory exhaustion even the marker can be lost. A failed first allocation has no slot to mark, so the list stays `Empty`. The count is the reliable signal.
+
+The second row holds only when you passed `FailureList`. When you omit it, no list is built, so an `Empty` variable then says nothing about allocation.
 
 Declare `FailureList` as `Variant`. A variable of another type that cannot take the list, such as a `String` or a `Long`, is left as it was: the call returns `False` and counts the list it could not deliver as one more failure ([#276](https://github.com/danielep71/VBA-EXCEL_UI/issues/276)).
 
