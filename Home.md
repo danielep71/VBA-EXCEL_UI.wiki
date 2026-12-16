@@ -82,7 +82,7 @@ A **correctness and hardening release**. The supported public API is unchanged.
 | 🎯 **Active-frame check** | The title-bar wrappers and capture read the handle from the active Excel `Window`, and refuse, writing nothing, when no window is active or `Application.Hwnd` names another frame. |
 | 🗝️ **Registry generation identity** | Each frame-registry entry retains the Excel `Window` that owns its handle. Equal style bits are only a consistency check ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)). |
 | 🔠 **Complete caption mask** | A title bar counts as visible only when `WS_BORDER` and `WS_DLGFRAME` are both set. A show falls back to the full owned frame for any baseline without that mask, and reports success only when a readback confirms it ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). |
-| 🧾 **Failure-list contract** | The degradation contract is stated and tested: an `Empty` list with a non-zero `FailureCount` means the first entry could not be allocated ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)). |
+| 🧾 **Failure-list contract** | The degradation contract is stated and tested: when you passed `FailureList`, an `Empty` list with a non-zero `FailureCount` means the first entry could not be allocated ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)). The truncation marker is written in place ([#277](https://github.com/danielep71/VBA-EXCEL_UI/issues/277)), and a `FailureList` that cannot take the list counts as one more failure instead of looping ([#276](https://github.com/danielep71/VBA-EXCEL_UI/issues/276)). |
 | 🖥️ **Confirmed quiet-update ownership** | The quiet-update scope claims a `ScreenUpdating` suppression only when a readback confirms it ([#26](https://github.com/danielep71/VBA-EXCEL_UI/issues/26)). |
 | 🔍 **WinAPI diagnostics** | Title-bar failures report the error their own API call left ([#27](https://github.com/danielep71/VBA-EXCEL_UI/issues/27)). |
 | ✅ **Certification** | Six units, a mandatory 63-case inventory ([#42](https://github.com/danielep71/VBA-EXCEL_UI/issues/42)), an itemized cleanup comparison with an explicit unverified list ([#35](https://github.com/danielep71/VBA-EXCEL_UI/issues/35)), and achieved-state readback after every write ([#28](https://github.com/danielep71/VBA-EXCEL_UI/issues/28)). |
@@ -157,7 +157,7 @@ UI_ResetExcelUIToSnapshot
 > Lost? `UI_ShowExcelUI` asks every managed element to show and needs no snapshot. It is the recovery path after an interruption or a VBA reset, but it is best effort: when an element does not come back, it logs the failure instead of claiming success — for the title bar, a `TitleBar` entry. Keep it reachable from the Quick Access Toolbar during development.
 
 > [!WARNING]
-> `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active.
+> `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active, except the Ribbon, which it restores only while the captured window is active; otherwise it reports a `Ribbon` failure and writes nothing ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)).
 
 ---
 
@@ -214,6 +214,6 @@ The authoritative file list is [docs/REPOSITORY_STRUCTURE.md](https://github.com
 3. **Continue where safe** — one failed element never blocks the rest.
 4. **Diagnostics on demand** — log, or receive failures as data.
 5. **Show-all is not restore** — two different operations, two different calls.
-6. **Preserve host state** — skip no-op writes, restore `ScreenUpdating`.
+6. **Preserve host state** — skip no-op writes, and restore only a `ScreenUpdating` suppression confirmed by readback.
 7. **Never write to an object you cannot prove is the right one** — refusing and reporting beats a silent misdirection.
 8. **Document platform sensitivity** — Ribbon and title bar are explicitly best effort, and their measured limits are published rather than assumed.

@@ -7,7 +7,7 @@
 Everything documented here lives in `M_EXCEL_UI.bas`, the public facade. The other three production modules are internal.
 
 > [!NOTE]
-> **Unchanged since v1.1.0.** v1.1.0 added `UIWindowTargetScope`, the optional trailing `TargetScope` argument and the two snapshot `_WithResult` functions, marked 🆕 below. Nothing has been removed or renamed since v1.0.1. The corrective and correctness releases v1.1.1 and v1.1.2 changed behaviour and diagnostics, not signatures — so no call site needs editing. The supported surface is recorded declaration by declaration in the `[supported]` section of [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and checked on every pull request. The `Public` helpers of the other three modules are project-internal and carry no compatibility promise.
+> **Unchanged since v1.1.0.** v1.1.0 added `UIWindowTargetScope`, the optional trailing `TargetScope` argument and the two snapshot `_WithResult` functions, marked 🆕 below. Nothing has been removed or renamed since v1.0.1. The corrective and correctness releases v1.1.1, v1.1.2 and v1.1.3 changed behaviour and diagnostics, not signatures — so no call site needs editing. The supported surface is recorded declaration by declaration in the `[supported]` section of [`tools/public_api_manifest.txt`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/public_api_manifest.txt) and checked on every pull request. The `Public` helpers of the other three modules are project-internal and carry no compatibility promise.
 
 ---
 
@@ -105,7 +105,7 @@ UI_SetExcelUI _
 - Only explicitly requested elements are touched.
 - Best effort: one failed element does not prevent later ones.
 - Failures are logged to the Immediate Window as `ProcName failed @ Stage | Detail`.
-- `ScreenUpdating` is preserved.
+- `ScreenUpdating` is restored only when a readback confirmed this call suppressed it; if that readback fails, nothing is restored and redraw can stay off ([#26](https://github.com/danielep71/VBA-EXCEL_UI/issues/26)).
 
 ---
 
@@ -148,7 +148,7 @@ End If
 | `FailureCount` | `FailureList` | Meaning |
 |---|---|---|
 | `0` | `Empty` | No failure was recorded |
-| Greater than `0` | `Empty` | The first entry could not be allocated or delivered, so no failure is listed ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)) |
+| Greater than `0` | `Empty` | The first entry could not be allocated, so no failure is listed ([#38](https://github.com/danielep71/VBA-EXCEL_UI/issues/38)) |
 | Greater than the number of entries | Array | The list could not grow; its last entry was replaced by a `Diagnostics \| failure list could not be grown; …` marker |
 
 The marker is written in place into a slot that already exists, without copying the list ([#277](https://github.com/danielep71/VBA-EXCEL_UI/issues/277)). Composing its text still needs one short string, so under real memory exhaustion even the marker can be lost. A failed first allocation has no slot to mark, so the list stays `Empty`. The count is the reliable signal.

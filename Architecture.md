@@ -114,7 +114,7 @@ Failure containment is layered:
 |---|---|
 | Property write | `UI_RuntimeTrySet…` returns `False` plus a reason; never raises |
 | Per window | `UI_ApplyWindowLevelState` handles errors locally, records one entry, returns — so the enumeration continues |
-| Whole pass | `UI_ApplyExcelUIState` records an `Unexpected` entry and restores `ScreenUpdating` |
+| Whole pass | `UI_ApplyExcelUIState` records an `Unexpected` entry and ends the quiet-update scope, which restores `ScreenUpdating` only if it confirmed the suppression |
 
 > [!NOTE]
 > The per-window boundary matters most with multi-window targeting: without it, one unusable window would abandon every window still to be visited.

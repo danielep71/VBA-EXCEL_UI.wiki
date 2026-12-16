@@ -38,7 +38,7 @@ src/M_EXCEL_UI.bas             ← import last
 | `M_EXCEL_UI_TITLEBAR` | WinAPI declarations, owned style bits, frame refresh | test seam only |
 
 > [!TIP]
-> Import order does not strictly matter — VBA resolves at compile time — but the order above matches the dependency direction and makes a partial import obvious sooner.
+> Import the modules in the order above, as `INSTALLATION.md` requires. VBA resolves names at compile time, so the order mainly matches the dependency direction and makes a partial import obvious sooner.
 
 ---
 
@@ -123,8 +123,10 @@ Some behaviour becomes newly observable:
 | Active-frame check | `UI_SetExcelUI`, `UI_HideExcelUI`, `UI_ShowExcelUI` and capture report `TitleBar` with `no active Excel Window is available` or `the active Excel Window is not the active native frame` instead of writing to a frame they cannot pair |
 | Verified show | A show that does not leave a complete caption reports `TitleBar` (`title-bar show did not produce a visible caption`) instead of success |
 | WinAPI diagnostics | Title-bar failure text names the API, the operation, `LastDllError` and the window handle |
+| Quiet-update readback | When the readback after suppressing `ScreenUpdating` fails, the component owns nothing and restores nothing, so redraw can stay off ([#26](https://github.com/danielep71/VBA-EXCEL_UI/issues/26)) |
+| `FailureList` type | A `FailureList` variable that cannot take the list, such as a `String` or a `Long`, is left as it was; the call returns `False` and counts one more failure instead of looping ([#276](https://github.com/danielep71/VBA-EXCEL_UI/issues/276)) |
 
-None requires a code change. Re-validate after upgrading: a clean compile does not prove that nothing changed.
+None requires a code change, except declaring `FailureList` as `Variant` where it is not. Re-validate after upgrading: a clean compile does not prove that nothing changed.
 
 ---
 
@@ -193,4 +195,4 @@ No installer. No COM add-in. No third-party DLL. No non-standard VBA reference. 
 
 ## 📄 Canonical reference
 
-The authoritative installation document is [`INSTALLATION.md`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md) in the repository, which additionally covers snapshot lifetime, release-asset building, line-ending policy and component removal.
+The authoritative installation document is [`INSTALLATION.md`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md) in the repository, which additionally covers the current release boundaries, validation evidence, snapshot lifetime, troubleshooting, removal, and security and privacy.
