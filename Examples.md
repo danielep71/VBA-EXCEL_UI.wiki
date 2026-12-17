@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
-[![Level](https://img.shields.io/badge/from-basic_to_production-217346?style=flat-square)](#-1-lighter-shell)
+[![Level](https://img.shields.io/badge/from-basic_to_production-217346?style=flat-square)](#1%EF%B8%8F%E2%83%A3-lighter-shell)
 
 Practical patterns, roughly in order of increasing sophistication.
 

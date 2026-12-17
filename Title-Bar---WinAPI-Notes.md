@@ -1,6 +1,6 @@
 # 🪟 Title Bar / WinAPI Notes
 
-[![Platform](https://img.shields.io/badge/Windows-only-0078D6?style=flat-square&logo=windows&logoColor=white)](#-platform)
+[![Platform](https://img.shields.io/badge/Windows-only-0078D6?style=flat-square&logo=windows&logoColor=white)](#%EF%B8%8F-platform)
 [![Effort](https://img.shields.io/badge/behaviour-best_effort-d97706?style=flat-square)](#%EF%B8%8F-why-best-effort-matters-here)
 [![Owned bits](https://img.shields.io/badge/owned_mask-%26HCF0000-6f42c1?style=flat-square)](#-ownership-model)
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)

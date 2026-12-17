@@ -1,8 +1,8 @@
 # 📦 Installation
 
-[![Modules](https://img.shields.io/badge/Required_Modules-4-c2185b?style=flat-square)](#required-production-modules)
-[![Optional](https://img.shields.io/badge/Optional-demo_%2B_tests-6f42c1?style=flat-square)](#optional-modules)
-[![Dependencies](https://img.shields.io/badge/External_Dependencies-none-2ea44f?style=flat-square)](#no-external-dependencies)
+[![Modules](https://img.shields.io/badge/Required_Modules-4-c2185b?style=flat-square)](#-required-production-modules)
+[![Optional](https://img.shields.io/badge/Optional-demo_%2B_tests-6f42c1?style=flat-square)](#-optional-modules)
+[![Dependencies](https://img.shields.io/badge/External_Dependencies-none-2ea44f?style=flat-square)](#-no-external-dependencies)
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]

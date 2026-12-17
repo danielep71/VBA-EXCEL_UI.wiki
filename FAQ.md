@@ -94,7 +94,7 @@ No. It is for interactive showcase and validation. Production orchestration shou
 
 ## Where is the demo workbook?
 
-Published as a **GitHub Release asset**, not version-controlled. The demo *source modules* are in `demo/`. See [Demo Workbook](Demo-Workbook).
+Not version-controlled. The most recent published workbook is the [v1.1.2](https://github.com/danielep71/VBA-EXCEL_UI/releases/tag/v1.1.2) release asset; v1.1.3 publishes none. The demo *source modules* are in `demo/`. See [Demo Workbook](Demo-Workbook).
 
 ## Which modules do I need for the tests?
 

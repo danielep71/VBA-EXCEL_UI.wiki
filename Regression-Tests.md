@@ -1,6 +1,6 @@
 # ✅ Regression Tests
 
-[![Runners](https://img.shields.io/badge/runners-10-0969da?style=flat-square)](#-runners)
+[![Runners](https://img.shields.io/badge/runners-10-0969da?style=flat-square)](#%EF%B8%8F-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
 [![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
@@ -41,7 +41,7 @@ RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK
 |---|---|---:|
 | `CertificationSelfTest` | isolated | 1 |
 | `OwnershipCleanupChecks` | isolated | 1 |
-| `RegressionPack` | live | 45 |
+| `RegressionPack` | live | 46 |
 | `SnapshotIdentity` | live | 1 |
 | `TitleBarSdiIdentity` | live | 6 |
 | `AchievedStateVerification` | live | 8 |
@@ -148,6 +148,7 @@ The authoritative list of mandatory cases, in execution order, is [`tools/certif
 | `TST_Case_WithResult_NoOpSuccess` | Success when nothing needed changing |
 | `TST_Case_WithResult_SuccessWithoutFailureList` | Success without requesting a list |
 | `TST_Case_WithResult_InvalidVisibility` | Invalid enum reported as an ordered failure |
+| `TST_Case_WithResult_ListPublishFailure` | A `FailureList` variable that cannot take the list is left as it was; the call returns `False` and counts one more failure ([#276](https://github.com/danielep71/VBA-EXCEL_UI/issues/276)) |
 
 ### Window targeting
 

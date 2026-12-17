@@ -75,10 +75,10 @@ UI_SetExcelUI  /  UI_SetExcelUI_WithResult
         ▼
 UI_ApplyExcelUIState                    (shared worker)
         │
-        ├─ validate every UIVisibility and the TargetScope
         ├─ enter quiet-update scope
-        ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
+        ├─ validate every UIVisibility and the TargetScope
         ├─ Ribbon            ──► UI_RuntimeTrySetRibbonVisibleIfNeeded
+        ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
         ├─ window-level      ──► UI_ApplyWindowLevelState   (per window)
         ├─ title bar         ──► UI_TrySetTitleBarVisibleIfNeeded   (active window)
         └─ leave quiet-update scope
@@ -136,6 +136,6 @@ The second exists because a regression case cannot otherwise reach the cold-star
 
 ## 🎨 Source style
 
-All modules follow one house style: 79-column banner rules, structured procedure headers with `PURPOSE` / `WHY THIS EXISTS` / `INPUTS` / `RETURNS` / `BEHAVIOR` / `ERROR POLICY` / `DEPENDENCIES` / `CALLED FROM`, two-level indentation, and aligned declaration blocks with per-variable purpose comments.
+All modules follow one house style: 79-column banner rules, structured headers with nine fields (`PURPOSE` / `WHY THIS EXISTS` / `INPUTS` / `RETURNS` / `BEHAVIOR` / `ERROR POLICY` / `DEPENDENCIES` / `NOTES` / `UPDATED`) plus a `CALLED FROM` section after `NOTES`, two-level indentation, and aligned declaration blocks with per-variable purpose comments.
 
 `tools/reformat.py` applies the mechanical parts deterministically. It never alters text inside a string literal — a literal is data the module evaluates at run time, so rewriting one changes behaviour rather than layout, and the change hides in a diff the reader is scanning for whitespace. `--selftest` holds fixtures for that rule, and `check_repo.py` runs them on every pull request.

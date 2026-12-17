@@ -203,7 +203,7 @@ VBA-EXCEL_UI/
 The authoritative file list is [docs/REPOSITORY_STRUCTURE.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/REPOSITORY_STRUCTURE.md).
 
 > [!NOTE]
-> The macro-enabled demo workbook is **not** version-controlled. Tested builds are published as GitHub Release assets.
+> The macro-enabled demo workbook is **not** version-controlled. The most recent published build is the [v1.1.2](https://github.com/danielep71/VBA-EXCEL_UI/releases/tag/v1.1.2) release asset; v1.1.3 publishes none.
 
 ---
 

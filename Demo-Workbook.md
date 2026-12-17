@@ -12,9 +12,9 @@ A clickable worksheet showcase for the core API, built by `M_EXCEL_UI_DEMO.bas` 
 ## 📦 Where the workbook lives
 
 > [!IMPORTANT]
-> The macro-enabled demo workbook is **not** version-controlled. Only the demo *source modules* are in the repository. Tested workbooks are published as **GitHub Release assets**.
+> The macro-enabled demo workbook is **not** version-controlled. Only the demo *source modules* are in the repository. Tested workbooks were published as **GitHub Release assets** up to v1.1.2.
 
-To use the demo, you either download the release asset or build it yourself from the source modules.
+To use the demo, build it from the source modules, or download the most recent published workbook, `EXCEL_UI_DEMO_v1.1.2.xlsm` on [v1.1.2](https://github.com/danielep71/VBA-EXCEL_UI/releases/tag/v1.1.2); v1.1.3 publishes no demo workbook.
 
 ---
 
