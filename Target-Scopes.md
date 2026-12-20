@@ -2,7 +2,7 @@
 
 [![Added](https://img.shields.io/badge/added_in-v1.1.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 [![Default](https://img.shields.io/badge/default-all_windows-0969da?style=flat-square)](#-the-three-scopes)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Window targeting lets you apply window-level changes to a subset of Excel windows instead of all of them.
 
@@ -49,6 +49,8 @@ These five do **not** — but for two quite different reasons, and the differenc
 
 One state exists. There is nothing to select between.
 
+Excel also changes each window's Workbook Tabs when the Scroll Bars change. From v1.2.0, the API writes back the Workbook Tabs each window had, so a call that changes only the Scroll Bars leaves the sheet tabs as they were ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)).
+
 ### Per-window, but unaddressable
 
 | Element | Why targeting cannot be applied |
@@ -64,7 +66,7 @@ One state exists. There is nothing to select between.
 **Measured, not assumed.** Hiding the Ribbon with window A active leaves A hidden and B visible; showing it with B active leaves A still hidden. See [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 > [!TIP]
-> To give several windows the same Ribbon or title-bar state, activate each in turn and call `UI_SetExcelUI` for each. There is no shortcut, because Excel provides none.
+> To give several windows the same Ribbon or title-bar state, activate each in turn and call `UI_SetExcelUI` for each. There is no shortcut, because Excel provides none. Snapshot restore is the one place the component does the activation for you, and only when you ask: from v1.2.0, `RibbonPolicy:=UI_RibbonActivateCapturedWindow` activates the captured window for the Ribbon write and then returns focus. See [Ribbon restore policies](Snapshots#ribbon-restore-policies).
 
 ---
 

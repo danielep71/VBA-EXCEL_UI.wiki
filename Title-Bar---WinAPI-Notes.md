@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Windows-only-0078D6?style=flat-square&logo=windows&logoColor=white)](#%EF%B8%8F-platform)
 [![Effort](https://img.shields.io/badge/behaviour-best_effort-d97706?style=flat-square)](#%EF%B8%8F-why-best-effort-matters-here)
 [![Owned bits](https://img.shields.io/badge/owned_mask-%26HCF0000-6f42c1?style=flat-square)](#-ownership-model)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 The most operating-system-sensitive part of the project, isolated in `M_EXCEL_UI_TITLEBAR`.
 
@@ -216,7 +216,7 @@ Behaviour can vary with Excel version, window state, Windows desktop composition
 | `TST_Case_TitleBarPairRefusalLeavesFrameUntouched` | A refused active-frame pair leaves the active frame exactly as it was |
 | `TST_Case_TitleBarClosedFrameReopenedIsRefused` | A closed captured frame is refused after a new window opens; nothing is written to either frame |
 
-`Test_EXCEL_UI_RunTitleBarOnly` runs the first twelve cases, and all twelve are also mandatory cases of the `RegressionPack` certification unit. The last four are destructive two-window cases; `Test_EXCEL_UI_RunTitleBarSdiIdentity` runs them, together with two Ribbon cases, as the `TitleBarSdiIdentity` unit.
+`Test_EXCEL_UI_RunTitleBarOnly` runs the first twelve cases, and all twelve are also mandatory cases of the `RegressionPack` certification unit. The last four are destructive two-window cases; `Test_EXCEL_UI_RunTitleBarSdiIdentity` runs them, together with seven Ribbon cases, as the `TitleBarSdiIdentity` unit; see [Regression Tests](Regression-Tests).
 
 A reissued handle cannot be produced on demand, so the stale-entry case presents the registry with the same evidence one would: an entry claiming a hidden frame against a window carrying owned bits the component never wrote. It writes that frame through the harness's own WinAPI helpers, reads back what Windows actually accepted, and raises rather than passes if the normalised frame is no longer distinguishable from the stale baseline.
 

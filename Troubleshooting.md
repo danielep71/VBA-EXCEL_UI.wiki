@@ -1,7 +1,7 @@
 # 🧯 Troubleshooting
 
 [![Recovery](https://img.shields.io/badge/stuck%3F-UI__ShowExcelUI-d73a49?style=flat-square)](#-excel-ui-is-stuck-hidden)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
 > Recovery is best effort. In v1.1.2, a same-style recycled window handle could reuse stale frame state, and `UI_ShowExcelUI` could report success over a baseline without a complete caption. From v1.1.3, registry entries carry a `Window` generation identity ([#32](https://github.com/danielep71/VBA-EXCEL_UI/issues/32)), and every title-bar show reads the complete `WS_CAPTION` mask back before it reports success ([#6](https://github.com/danielep71/VBA-EXCEL_UI/issues/6)). See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
@@ -46,11 +46,25 @@ A module was imported twice, or the v1.0.1 single module was left in place along
 | Operation | Reaches |
 |---|---|
 | `UI_SetExcelUI Ribbon:=…` | The active window |
-| Snapshot restore | The captured window only, and only while it is active. Otherwise a `Ribbon` failure is reported and nothing is written (from v1.1.3; v1.1.2 wrote to the active window) |
+| Snapshot restore (default policy) | The captured window only, and only while it is active. Otherwise a `Ribbon` failure is reported and nothing is written (from v1.1.3; v1.1.2 wrote to the active window) |
+| Snapshot restore with `RibbonPolicy:=UI_RibbonActivateCapturedWindow` | The captured window, which restore activates for the write before returning focus (from v1.2.0) |
 
-**Work around it** by restoring with the captured window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each.
+**Work around it** by restoring with the captured window active, or by activating each window in turn and calling `UI_SetExcelUI Ribbon:=…` for each. From v1.2.0, you can instead pass `RibbonPolicy:=UI_RibbonActivateCapturedWindow`, which fires window and workbook activation events in your code twice ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). See [Ribbon restore policies](Snapshots#ribbon-restore-policies).
 
-Measured behaviour: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md). Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
+Measured behaviour: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+
+---
+
+## 🎀 A Ribbon policy failure is reported on restore
+
+From v1.2.0, these stages come from the `RibbonPolicy` of a restore, or from an activation handler that calls the API while the restore runs:
+
+| Stage | Meaning |
+|---|---|
+| `RibbonActivate` | The activation policy could not make the captured window active; the Ribbon was not written |
+| `RibbonFocus` | The Ribbon was written, but the window that was active before could not be activated again; focus stays where it is |
+| `RibbonPolicy` | The `RibbonPolicy` value is not a `UIRibbonRestorePolicy` member; the Ribbon was left alone and the other elements were restored |
+| `RestoreInProgress` | A restore or capture was called, for example from a `Workbook_WindowActivate` handler, while a restore was running; the running restore is unchanged |
 
 ---
 
@@ -120,7 +134,7 @@ From v1.1.3, these texts can follow `TitleBar |` or `Ribbon |` in a failure entr
 - Allow a short settle period after the call.
 - Run `Test_EXCEL_UI_RunCore` and read the Immediate Window.
 - Run `Test_EXCEL_UI_RunRibbonSdiProbe` to characterize the behaviour on your host.
-- In the demo, use **SYNC CHECKBOXES** to see what the module can actually read.
+- In the demo, use **REFRESH STATE** and read the **NOW** column to see what the active window reports.
 
 > [!NOTE]
 > Ribbon control depends on legacy macro support and is documented as best effort. A failed Ribbon *read* does not block the *write* — it only disables no-op suppression.
@@ -164,7 +178,7 @@ From v1.1.3, these texts can follow `TitleBar |` or `Ribbon |` in a failure entr
 | A window opened after capture | Left unchanged — nothing was captured for it |
 | An element was unreadable at capture | Left alone — restore never writes an uncaptured value |
 | The captured title-bar window was closed | Reported as a `TitleBar` failure — never redirected |
-| The captured Ribbon window is closed or not active at restore | Reported as a `Ribbon` failure; nothing is written and no window is activated (in v1.1.2, applied to the active window) |
+| The captured Ribbon window is closed or not active at restore | Reported as a `Ribbon` failure; nothing is written and no window is activated (in v1.1.2, applied to the active window). From v1.2.0, `RibbonPolicy:=UI_RibbonActivateCapturedWindow` restores a captured window that is open but not active |
 
 Windows being **reordered** is *not* a cause. Restoration matches by retained object identity, not collection index. See [Snapshots](Snapshots).
 
@@ -176,9 +190,11 @@ WindowIdentity [Book1 :: Book1] | captured window is no longer open or usable; n
 
 ---
 
-## ☑️ Demo check boxes do not sync
+## ☑️ Demo check boxes do not follow the UI
 
-Verify the sheet is named `DEMO_UI`, the expected check box names exist, and you are calling `Demo_SyncCheckBoxesToUI`. If the sheet looks wrong, rebuild with `Demo_CreateDemoSheet`.
+Expected from v1.2.0. The check boxes are only the **selection** for the next **SHOW SELECTED UI** or **HIDE SELECTED UI**; only **SELECT ALL**, **CLEAR ALL** and **RESET SHEET** change them. The current state is in the read-only **NOW** column, which **REFRESH STATE** reads again. `Demo_SyncCheckBoxesToUI` no longer exists; `Demo_RefreshUIState` replaces it.
+
+If the sheet looks wrong, verify it is named `DEMO_UI` and rebuild it with `Demo_CreateDemoSheet`. A workbook from v1.1.0, v1.1.1 or v1.1.2 predates this sheet, and its control wiring does not match it. See [Demo Workbook](Demo-Workbook).
 
 ---
 

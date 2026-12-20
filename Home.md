@@ -9,7 +9,7 @@
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=for-the-badge)](Installation)
 [![API](https://img.shields.io/badge/API-Backward_Compatible-6f42c1?style=for-the-badge)](Core-API)
 
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 [![License](https://img.shields.io/github/license/danielep71/VBA-EXCEL_UI?style=flat-square&color=2ea44f)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/LICENSE)
 [![Issues](https://img.shields.io/github/issues/danielep71/VBA-EXCEL_UI?style=flat-square&color=d73a49)](https://github.com/danielep71/VBA-EXCEL_UI/issues)
 
@@ -22,7 +22,7 @@
 **VBA Excel UI** centralizes visibility control for the Excel shell behind one documented, fail-soft API — so a workbook can behave like a guided application instead of a spreadsheet with scattered `Application.Display…` calls.
 
 > [!IMPORTANT]
-> This wiki documents **v1.1.3**. The component ships as a **four-module production package**: importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
+> This wiki documents **v1.2.0**. The component ships as a **four-module production package**: importing only `M_EXCEL_UI.bas` will not compile. See **[Installation](Installation)**.
 
 ---
 
@@ -32,7 +32,7 @@ Three different scopes are in play, and the distinction matters more than it fir
 
 | Surface | Scope | Mechanism | `TargetScope` | Identity-safe restore |
 |---|---|---|:---:|:---:|
-| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed |
+| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed by default |
 | 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | n/a |
 | ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | n/a |
 | ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | n/a |
@@ -48,7 +48,7 @@ The Ribbon and the title bar look application-level because neither API accepts 
 They differ in how far the component can keep that promise:
 
 - 🪟 **Title bar** — a snapshot records the Excel `Window` a value came from, together with the frame handle that `Window` reports, and restores the value to that frame. Restore refuses with a `TitleBar` failure, and writes nothing, when the captured window has closed, when the retained `Window` no longer responds, or when it no longer reports the captured handle. A handle alone is never accepted as the window's identity.
-- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument. In v1.1.2, restoring a snapshot applied the captured value to whichever window was active. From v1.1.3, the snapshot records the window the Ribbon was read from, and restore writes the Ribbon only while that window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window. Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+- 🎀 **Ribbon** — every mechanism Excel exposes acts on the active window and none accepts a window argument. In v1.1.2, restoring a snapshot applied the captured value to whichever window was active. From v1.1.3, the snapshot records the window the Ribbon was read from, and restore writes the Ribbon only while that window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window. That is still the default. From v1.2.0, you can opt in with `RibbonPolicy:=UI_RibbonActivateCapturedWindow`: restore activates the captured window, writes the Ribbon and returns focus, which fires window and workbook activation events in your code ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
@@ -71,7 +71,24 @@ See **[Managed UI Elements](Managed-UI-Elements)** for per-surface detail.
 
 ---
 
-## ✨ What's new in v1.1.3
+## ✨ What's new in v1.2.0
+
+**Opt-in Ribbon activation and a working demo.** One backward-compatible choice is added to snapshot restore, one side effect of the Scroll Bars is corrected, and the demo is rebuilt. No existing call needs editing.
+
+| Change | Summary |
+|---|---|
+| 🎀 **Opt-in Ribbon activation** | `UI_ResetExcelUIToSnapshot` and `UI_ResetExcelUIToSnapshot_WithResult` take an optional trailing `RibbonPolicy` of the new `UIRibbonRestorePolicy` enum. `UI_RibbonActivateCapturedWindow` restores the Ribbon from any window by activating the captured one and returning focus. The default, `UI_RibbonRefuseInactiveWindow`, keeps the v1.1.3 fail-closed restore ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). See [Ribbon restore policies](Snapshots#ribbon-restore-policies). |
+| ↕️ **Scroll Bars keep the sheet tabs** | Changing only the Scroll Bars no longer changes the Workbook Tabs. Excel changes each window's tabs with the Scroll Bars, so the API writes back the Workbook Tabs each window had ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)). |
+| 🖼️ **Rebuilt demo** | The demo sheet separates what you select from what Excel shows ([#22](https://github.com/danielep71/VBA-EXCEL_UI/issues/22)), and `tools\Build-EXCEL_UI-Demo.cmd` builds, checks and saves the demo workbook without a click ([#345](https://github.com/danielep71/VBA-EXCEL_UI/issues/345)). See [Demo Workbook](Demo-Workbook). |
+| 🔏 **Verified releases** | The source archives of each release carry a build provenance attestation, and the release is published only after its draft passes every check ([#234](https://github.com/danielep71/VBA-EXCEL_UI/issues/234)). |
+| ✅ **Certification** | The case manifest is version 4, with 69 mandatory cases. It adds five Ribbon policy cases to `TitleBarSdiIdentity` and one Scroll Bars case to `RegressionPack`. See [Regression Tests](Regression-Tests). |
+
+> [!IMPORTANT]
+> `UI_RibbonActivateCapturedWindow` is visible: it fires `Workbook_WindowActivate` and `Workbook_WindowDeactivate` in your code twice, once for the captured window and once for the return. Pass it only where your handlers tolerate that. [INSTALLATION.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#current-release-boundaries) states what the release certifies, and the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md) lists every change.
+
+---
+
+## 📦 What was new in v1.1.3
 
 A **correctness and hardening release**. The supported public API is unchanged.
 
@@ -157,7 +174,7 @@ UI_ResetExcelUIToSnapshot
 > Lost? `UI_ShowExcelUI` asks every managed element to show and needs no snapshot. It is the recovery path after an interruption or a VBA reset, but it is best effort: when an element does not come back, it logs the failure instead of claiming success — for the title bar, a `TitleBar` entry. Keep it reachable from the Quick Access Toolbar during development.
 
 > [!WARNING]
-> `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active, except the Ribbon, which it restores only while the captured window is active; otherwise it reports a `Ribbon` failure and writes nothing ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)).
+> `UI_HideExcelUI`, `UI_ShowExcelUI` and `UI_SetExcelUI` act on the **active** window for the Ribbon and title bar. Activate the window you mean before calling them. Snapshot restoration is different: it targets the captured window regardless of which is active, except the Ribbon, which by default it restores only while the captured window is active; otherwise it reports a `Ribbon` failure and writes nothing ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)). From v1.2.0, `RibbonPolicy:=UI_RibbonActivateCapturedWindow` activates the captured window for the write and then returns focus ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)).
 
 ---
 
@@ -203,7 +220,7 @@ VBA-EXCEL_UI/
 The authoritative file list is [docs/REPOSITORY_STRUCTURE.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/REPOSITORY_STRUCTURE.md).
 
 > [!NOTE]
-> The macro-enabled demo workbook is **not** version-controlled. The most recent published build is the [v1.1.2](https://github.com/danielep71/VBA-EXCEL_UI/releases/tag/v1.1.2) release asset; v1.1.3 publishes none.
+> The macro-enabled demo workbook is **not** version-controlled. Releases v1.1.0, v1.1.1 and v1.1.2 each carry their workbook; v1.1.3 carries none. From v1.2.0, the workbook is built from the tag with `tools\Build-EXCEL_UI-Demo.cmd`. See [Demo Workbook](Demo-Workbook).
 
 ---
 

@@ -1,6 +1,6 @@
 # 💡 Examples
 
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 [![Level](https://img.shields.io/badge/from-basic_to_production-217346?style=flat-square)](#1%EF%B8%8F%E2%83%A3-lighter-shell)
 
@@ -186,10 +186,10 @@ Demo_CreateDemoSheet
 
 Then, on the generated `DEMO_UI` sheet:
 
-1. Check the elements to affect
-2. **HIDE SELECTED UI** or **SHOW SELECTED UI**
-3. **SYNC CHECKBOXES** to read the live state back
-4. **CAPTURE STATE** / **RESET STATE** for the snapshot workflow
+1. Check the elements to affect, and choose a **Target scope**
+2. **HIDE SELECTED UI** or **SHOW SELECTED UI**, or a complete view: **KIOSK**, **ANALYST** or **MINIMAL**
+3. Read the **NOW** column for the current state, and **LAST RESULT** for the outcome
+4. **CAPTURE STATE** / **RESTORE STATE** / **CLEAR SNAPSHOT** for the snapshot workflow, with the **Ribbon restore** choice
 
 See [Demo Workbook](Demo-Workbook).
 
@@ -224,7 +224,27 @@ End Sub
 ```
 
 > [!IMPORTANT]
-> Restore with the **captured window active** if the Ribbon matters to you. Snapshot restoration returns the title bar to its captured window. The Ribbon has no window argument: from v1.1.3, restore writes it only while the captured window is active, and otherwise reports a `Ribbon` failure and writes nothing. See [Snapshots](Snapshots).
+> Restore with the **captured window active** if the Ribbon matters to you. Snapshot restoration returns the title bar to its captured window. The Ribbon has no window argument: from v1.1.3, restore writes it only while the captured window is active, and otherwise reports a `Ribbon` failure and writes nothing. From v1.2.0, you can opt in to restoring it from any window — see the next example.
+
+### Restoring the Ribbon from another window 🆕 v1.2.0
+
+```vb
+Public Sub RestoreFromAnyWindow()
+    Dim OK As Boolean
+    Dim FailureCount As Long
+    Dim FailureList As Variant
+
+    'Activates the captured window for the Ribbon write, then returns focus
+    OK = UI_ResetExcelUIToSnapshot_WithResult( _
+            FailureCount:=FailureCount, _
+            FailureList:=FailureList, _
+            RibbonPolicy:=UI_RibbonActivateCapturedWindow)
+
+    If Not OK Then Debug.Print "Restore reported " & CStr(FailureCount) & " failure(s)."
+End Sub
+```
+
+The activation fires `Workbook_WindowActivate` and `Workbook_WindowDeactivate` in your code twice: once for the captured window and once for the return. A failed step is reported as `RibbonActivate`, `Ribbon` or `RibbonFocus` ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). Pass `UI_RibbonLeaveUnchanged` instead to restore everything except the Ribbon. See [Ribbon restore policies](Snapshots#ribbon-restore-policies).
 
 ---
 
@@ -256,4 +276,4 @@ Public Sub RestoreAndReport()
 End Sub
 ```
 
-A `TitleBar` entry saying the captured window is no longer open is **expected** when that window has been closed — the component refuses to write the captured frame to a different window rather than doing it silently. From v1.1.3, expect the same refusal when the captured `Window` reports a different handle (`captured title-bar Window/hWnd identity no longer matches`), and a `Ribbon` entry when the captured Ribbon window is closed or not active.
+A `TitleBar` entry saying the captured window is no longer open is **expected** when that window has been closed — the component refuses to write the captured frame to a different window rather than doing it silently. From v1.1.3, expect the same refusal when the captured `Window` reports a different handle (`captured title-bar Window/hWnd identity no longer matches`), and a `Ribbon` entry when the captured Ribbon window is closed or, under the default policy, not active.

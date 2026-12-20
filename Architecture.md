@@ -2,7 +2,7 @@
 
 [![Modules](https://img.shields.io/badge/Production_Modules-4-c2185b?style=flat-square)](Installation)
 [![Graph](https://img.shields.io/badge/dependency_graph-acyclic-2ea44f?style=flat-square)](#-dependency-graph)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 v1.1.0 decomposed the original single-module implementation into four cohesive modules, keeping `M_EXCEL_UI` as the public facade.
 
@@ -12,7 +12,7 @@ v1.1.0 decomposed the original single-module implementation into four cohesive m
 
 ### `M_EXCEL_UI` — the facade
 
-Owns the documented `UI_…` surface, both public enums, visibility and scope validation, and apply orchestration. Delegates everything else.
+Owns the documented `UI_…` surface, the three public enums, visibility and scope validation, and apply orchestration. Delegates everything else.
 
 Holds **no** mutable state.
 
@@ -22,7 +22,7 @@ Holds **no** mutable state.
 |---|---|
 | Diagnostics | `UI_RuntimeHandleFailure`, `UI_RuntimeClearResultBuffer`, `UI_RuntimeBuildErrorText`, `UI_RuntimeBuildWindowLabel`, `UI_RuntimeLogFailure` |
 | Quiet-update scope | `UI_RuntimeBeginQuietUpdate`, `UI_RuntimeEndQuietUpdate` |
-| Host access | `UI_RuntimeTryGetRibbonVisible`, `UI_RuntimeTrySetRibbonVisibleIfNeeded`, `UI_RuntimeTryGetBooleanProperty`, `UI_RuntimeTrySetBooleanPropertyIfNeeded` |
+| Host access | `UI_RuntimeTryGetRibbonVisible`, `UI_RuntimeTrySetRibbonVisibleIfNeeded`, `UI_RuntimeTryGetBooleanProperty`, `UI_RuntimeTrySetBooleanPropertyIfNeeded`, `UI_RuntimeSetScrollBarsKeepingTabs` (from v1.2.0, writes back each window's Workbook Tabs after a Scroll Bars change, [#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)) |
 
 Has **no** project-module dependency.
 
@@ -35,7 +35,7 @@ Its only mutable state is three one-shot regression seams: failure-list growth, 
 
 ### `M_EXCEL_UI_SNAPSHOT` — snapshot subsystem
 
-Owns all snapshot state, the retained `Window` identities, the captured title-bar frame identity, and both capture and restoration passes. See **[Snapshots](Snapshots)**.
+Owns all snapshot state, the retained `Window` identities, the captured title-bar frame identity, and both capture and restoration passes. From v1.2.0 it also owns the Ribbon restore policies, the activation and focus return of `UI_RibbonActivateCapturedWindow`, and the guard that keeps a running restore from being changed by a handler it triggers. See **[Snapshots](Snapshots)**.
 
 ### `M_EXCEL_UI_TITLEBAR` — WinAPI subsystem
 
@@ -96,13 +96,17 @@ UI_SnapshotRestoreCore
         │
         ├─ title bar         ──► UI_SnapshotTryResolveTitleBarFrame (Window/hWnd pair)
         │                        then UI_TrySetTitleBarVisibleForHwndIfNeeded
-        ├─ Ribbon            ──► UI_SnapshotTryResolveRibbonWindow (captured window must be open and active)
-        │                        then UI_RuntimeTrySetRibbonVisibleIfNeeded
+        ├─ Ribbon            ──► by RibbonPolicy (from v1.2.0):
+        │                          refuse (default)  UI_SnapshotTryResolveRibbonWindow (captured window must be open and active)
+        │                                            then UI_RuntimeTrySetRibbonVisibleIfNeeded
+        │                          activate          UI_SnapshotRestoreRibbonByActivation (activate, write, return focus)
+        │                          leave unchanged   skipped
         ├─ application-level ──► UI_RuntimeTrySetBooleanPropertyIfNeeded
+        │                        (Scroll Bars through UI_RuntimeSetScrollBarsKeepingTabs)
         └─ per window        ──► retained Window object, liveness-probed
 ```
 
-The apply path acts on the active window; the restore path acts on the **captured** window. The Ribbon has no window argument, so from v1.1.3 restore writes it only while the captured window is the active one, and otherwise reports a failure without activating anything.
+The apply path acts on the active window; the restore path acts on the **captured** window. The Ribbon has no window argument, so from v1.1.3 restore writes it only while the captured window is the active one, and otherwise reports a failure without activating anything. That is still the default. From v1.2.0, `RibbonPolicy:=UI_RibbonActivateCapturedWindow` activates the captured window, proves each activation by `Window.hWnd`, writes the Ribbon and returns focus, reporting `RibbonActivate`, `Ribbon` and `RibbonFocus` in that order ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)). See [Ribbon restore policies](Snapshots#ribbon-restore-policies).
 
 ---
 
@@ -123,7 +127,7 @@ Failure containment is layered:
 
 ## 🧰 Internal test seams
 
-The `UI_Internal*` members of `M_EXCEL_UI_RUNTIME` and `M_EXCEL_UI_TITLEBAR` are `Public` only for same-project regression access; the one exception, `UI_InternalIsTitleBarFrameAlive`, is a liveness probe the snapshot engine uses. `Option Private Module` keeps them out of the cross-project automation namespace, and `tools/public_api_manifest.txt` tracks them under `[project-public]`, with no compatibility promise. **Production code must not call the seams.** The two below shape the title-bar design; [Regression Tests](Regression-Tests#-test-seams) lists all of them.
+The `UI_Internal*` members of `M_EXCEL_UI_RUNTIME`, `M_EXCEL_UI_SNAPSHOT` and `M_EXCEL_UI_TITLEBAR` are `Public` only for same-project regression access; the one exception, `UI_InternalIsTitleBarFrameAlive`, is a liveness probe the snapshot engine uses. `Option Private Module` keeps them out of the cross-project automation namespace, and `tools/public_api_manifest.txt` tracks them under `[project-public]`, with no compatibility promise. **Production code must not call the seams.** The two below shape the title-bar design; [Regression Tests](Regression-Tests#-test-seams) lists all of them.
 
 | Seam | Purpose |
 |---|---|

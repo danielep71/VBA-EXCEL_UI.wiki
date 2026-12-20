@@ -3,7 +3,7 @@
 [![Runners](https://img.shields.io/badge/runners-10-0969da?style=flat-square)](#%EF%B8%8F-runners)
 [![Gate](https://img.shields.io/badge/release_gate-certification-6f42c1?style=flat-square)](#-the-release-gate)
 [![Scope](https://img.shields.io/badge/manipulates-live_Excel_UI-d73a49?style=flat-square)](#%EF%B8%8F-before-you-run)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Six optional modules in `test/`, imported after the four production modules in this order: `M_EXCEL_UI_TEST_HARNESS`, `M_EXCEL_UI_TEST_RUNTIME`, `M_EXCEL_UI_TEST_SNAPSHOT`, `M_EXCEL_UI_TEST_TITLEBAR`, `M_EXCEL_UI_TEST_ACHIEVED`, `M_EXCEL_UI_TEST_CERTIFICATION`. None is required by production code.
 
@@ -41,12 +41,12 @@ RESULT: PASS | COMPLETE | units=6 failed=0 skipped=0 cleanup=OK
 |---|---|---:|
 | `CertificationSelfTest` | isolated | 1 |
 | `OwnershipCleanupChecks` | isolated | 1 |
-| `RegressionPack` | live | 46 |
+| `RegressionPack` | live | 47 |
 | `SnapshotIdentity` | live | 1 |
-| `TitleBarSdiIdentity` | live | 6 |
+| `TitleBarSdiIdentity` | live | 11 |
 | `AchievedStateVerification` | live | 8 |
 
-The two isolated units call certification themselves, so each runs once before the live record opens and is recorded afterwards. [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json) (version 3) lists the 63 mandatory cases.
+The two isolated units call certification themselves, so each runs once before the live record opens and is recorded afterwards. [`tools/certification-manifest.json`](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/tools/certification-manifest.json) (version 4) lists the 69 mandatory cases. v1.2.0 adds six: one Scroll Bars case in `RegressionPack` and five Ribbon policy cases in `TitleBarSdiIdentity`.
 
 **All four numbers matter.** `failed=0` on its own is not a pass:
 
@@ -60,7 +60,7 @@ The two isolated units call certification themselves, so each runs once before t
 Completeness and correctness are separate axes on purpose. A run that skipped a mandatory unit is not a pass, whatever the assertions that did execute reported.
 
 > [!WARNING]
-> **None of the four counters says which cases ran.** `units=6 failed=0 skipped=0` says how the dispatched units ended. It does not say that the cases a release needs were present, unique and executed. Certification therefore also compares the 63 cases the manifest expects with the cases that ran. Each difference is an inventory finding (`missing`, `noStart`, `duplicate`, `noResult` or `unexpected`). Any finding, or a comparison that could not run, makes the run `FAIL | INCOMPLETE`, even when every assertion passed. So does a run that could not record a unit, a skip or a cleanup finding. Before v1.1.3 there was no inventory. Until v1.1.2, two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so the same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1.
+> **None of the four counters says which cases ran.** `units=6 failed=0 skipped=0` says how the dispatched units ended. It does not say that the cases a release needs were present, unique and executed. Certification therefore also compares the 69 cases the manifest expects with the cases that ran. Each difference is an inventory finding (`missing`, `noStart`, `duplicate`, `noResult` or `unexpected`). Any finding, or a comparison that could not run, makes the run `FAIL | INCOMPLETE`, even when every assertion passed. So does a run that could not record a unit, a skip or a cleanup finding. Before v1.1.3 there was no inventory. Until v1.1.2, two title-bar cases were registered only in `Test_EXCEL_UI_RunTitleBarOnly`, so the same green verdict was reported over runs that never dispatched them — including the run that certified v1.1.1.
 
 The runner also:
 
@@ -139,6 +139,7 @@ The authoritative list of mandatory cases, in execution order, is [`tools/certif
 | `TST_Case_SelectiveShow` | Only requested elements shown |
 | `TST_Case_NoOpLeaveUnchanged` | `UI_LeaveUnchanged` touches nothing |
 | `TST_Case_ConvenienceWrappers` | `UI_HideExcelUI` / `UI_ShowExcelUI` — full pack only, since they also toggle the title bar |
+| `TST_Case_ScrollBarsKeepWorkbookTabs` 🆕 | Changing only the Scroll Bars leaves every window's Workbook Tabs as they were, in both directions ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)) |
 
 ### Structured results
 
@@ -187,9 +188,9 @@ The authoritative list of mandatory cases, in execution order, is [`tools/certif
 | `TST_Case_ActiveFramePairRefusesMismatch` | The active-frame pair is refused when the host disagrees |
 | `TST_Case_TitleBarApiErrorCapture` | A zero `GWL_STYLE` result is told apart from a failure, and a failure names the API, operation, error and hWnd |
 
-### Multi-window identity 🆕
+### Multi-window identity
 
-Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
+Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`. The five cases marked 🆕 cover the Ribbon restore policies of v1.2.0 ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)); see [Snapshots](Snapshots#ribbon-restore-policies).
 
 | Case | Validates |
 |---|---|
@@ -199,6 +200,11 @@ Destructive — run under `Test_EXCEL_UI_RunTitleBarSdiIdentity`.
 | `TST_Case_RibbonRestoreRefusesClosedWindow` | Ribbon restore refused when the captured window has closed |
 | `TST_Case_TitleBarPairRefusalLeavesFrameUntouched` | A refused active-frame pair leaves the active frame exactly as it was |
 | `TST_Case_TitleBarClosedFrameReopenedIsRefused` | A closed captured frame is refused after a new window opens; nothing is written |
+| `TST_Case_RibbonActivatePolicyRestoresCapturedWindow` 🆕 | The activation policy restores the captured window's Ribbon while another window is active, and returns focus to that window |
+| `TST_Case_RibbonActivatePolicyRefusesClosedWindow` 🆕 | The activation policy reports a closed captured window, activates nothing and writes nothing to the surviving window |
+| `TST_Case_RibbonActivatePolicyReportsEachFailure` 🆕 | A failed activation, a failed Ribbon write and a lost entry window are distinct stages, in a fixed order, with focus where each contract says |
+| `TST_Case_RibbonPolicyLeaveUnchangedAndInvalid` 🆕 | `UI_RibbonLeaveUnchanged` restores every element but the Ribbon without reporting it; an unknown policy is one `RibbonPolicy` failure and the other elements are still restored |
+| `TST_Case_RibbonActivatePolicyGuardsReentry` 🆕 | Clear, capture and restore calls made where the caller's activation handlers run cannot change the snapshot being restored |
 
 > [!NOTE]
 > The negative assertion is the one that discriminates. A case checking only that the captured frame was restored would have **passed against the defective build**, because that build wrote to whichever window was active — which is where such a check would have been looking.
@@ -312,6 +318,8 @@ Several `Public` members exist in the production modules solely for same-project
 | `UI_InternalInjectWindowStyleFault` | `TST_Case_TitleBarApiErrorCapture` | There is no supported way to make a `GWL_STYLE` read or write return zero on demand |
 | `UI_InternalSimulateFrameGenerationReuse` | `TST_Case_TitleBarSameHwndGenerationReuse` | A recycled handle cannot be produced on demand |
 | `UI_InternalTryReadFrameState` | Certification cleanup | The registry is invisible from outside; this view neither proves, discards nor creates an entry |
+| `UI_InternalInjectRibbonActivationFault` 🆕 | `TST_Case_RibbonActivatePolicyReportsEachFailure` | A window that does not become active, a refused Ribbon write and an entry window that closes mid-restore cannot be produced on demand |
+| `UI_InternalInjectRibbonActivationHook` 🆕 | `TST_Case_RibbonActivatePolicyGuardsReentry` | Event handlers need a class module, which this component does not ship, so the hook runs a macro at the point where the caller's activation handlers run |
 
 > [!IMPORTANT]
 > None is part of the supported API. Production code must never call them — `UI_InternalResetTitleBarBaseline` in particular discards the frame the next show would restore.

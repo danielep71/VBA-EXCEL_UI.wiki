@@ -2,7 +2,7 @@
 
 [![Elements](https://img.shields.io/badge/managed_elements-8-217346?style=flat-square)](#-at-a-glance)
 [![Scopes](https://img.shields.io/badge/scope_categories-3-0969da?style=flat-square)](#-three-scopes-not-two)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 Eight elements, three scope categories, and one distinction that is easy to get wrong.
 
@@ -12,7 +12,7 @@ Eight elements, three scope categories, and one distinction that is easy to get 
 
 | Element | Scope | Mechanism | `TargetScope` | Identity-safe restore | Reliability |
 |---|---|---|:---:|:---:|---|
-| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed | ⚠️ Best effort |
+| 🎀 Ribbon | **Active window** | `ExecuteExcel4Macro` | — | ⚠️ fails closed by default | ⚠️ Best effort |
 | 📊 Status Bar | Application | `Application.DisplayStatusBar` | — | n/a | ✅ Object model |
 | ↕️ Scroll Bars | Application | `Application.DisplayScrollBars` | — | n/a | ✅ Object model |
 | ƒ Formula Bar | Application | `Application.DisplayFormulaBar` | — | n/a | ✅ Object model |
@@ -48,6 +48,9 @@ Genuinely one state for the Excel process. Window targeting does not apply, and 
 
 Straightforward `Application.Display…` properties, written through the shared late-bound helper with read-before-write no-op suppression.
 
+> [!NOTE]
+> Excel also changes each window's Workbook Tabs when the Scroll Bars change. Before v1.2.0, `UI_SetExcelUI(ScrollBars:=UI_Show)` therefore showed the sheet tabs as well, and `UI_Hide` hid them, although `WorkbookTabs` was `UI_LeaveUnchanged`. From v1.2.0, `UI_SetExcelUI`, `UI_SetExcelUI_WithResult` and snapshot restore write back the Workbook Tabs each window had, so a call that changes only the Scroll Bars leaves the sheet tabs as they were. A failed write-back is reported as `WorkbookTabs [<window>]` ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)).
+
 ---
 
 ## 🪟 Active-window elements
@@ -67,7 +70,7 @@ The only element without a plain Boolean property.
 > [!WARNING]
 > **Ribbon restoration is not window-identity-safe.** In v1.1.2, a snapshot captured with window A active and restored with window B active applied A's value to **B** and reported success. From v1.1.3, capture records the window the Ribbon was read from. Restore writes the Ribbon only while that window is open and active. Otherwise it reports a `Ribbon` failure, writes nothing and activates no window ([#23](https://github.com/danielep71/VBA-EXCEL_UI/issues/23)).
 >
-> Restoring the Ribbon to its captured window by activating it is planned for v1.2.0 in [#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44), because activation can change focus and fire your event handlers. Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
+> That is still the default. From v1.2.0, you can opt in with `RibbonPolicy:=UI_RibbonActivateCapturedWindow`: restore activates the captured window, writes the Ribbon and returns focus. Because activation changes focus and fires your event handlers, you have to ask for it ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)); see [Ribbon restore policies](Snapshots#ribbon-restore-policies). Measurements: [RIBBON_SDI_BEHAVIOR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/RIBBON_SDI_BEHAVIOR.md).
 
 ### 🪟 Title Bar
 
@@ -118,7 +121,9 @@ When something behaves unexpectedly, the scope category usually points at the ca
 | Whole Excel instance affected | Application-level property |
 | Some windows changed, others not | Target scope, or a per-window failure entry |
 | Ribbon changed on the wrong window | Expected — the Ribbon follows the active window |
-| `Ribbon` failure reported on restore | The captured window is closed or not active; nothing was written |
+| `Ribbon` failure reported on restore | The captured window is closed or, under the default policy, not active; nothing was written |
+| `RibbonActivate` or `RibbonFocus` failure on restore | The activation policy could not activate the captured window, or could not return focus to the window that was active |
+| Sheet tabs changed with the Scroll Bars | Expected only before v1.2.0 ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)) |
 | Title bar changed on the wrong window | `UI_SetExcelUI` acts on the active window; restore does not |
 | `TitleBar` failure reported on restore | The captured window has closed, or its retained `Window` no longer responds or reports another handle; nothing was written |
 | Frame looks wrong | WinAPI path, window state, desktop composition |

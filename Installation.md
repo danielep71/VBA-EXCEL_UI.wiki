@@ -3,10 +3,13 @@
 [![Modules](https://img.shields.io/badge/Required_Modules-4-c2185b?style=flat-square)](#-required-production-modules)
 [![Optional](https://img.shields.io/badge/Optional-demo_%2B_tests-6f42c1?style=flat-square)](#-optional-modules)
 [![Dependencies](https://img.shields.io/badge/External_Dependencies-none-2ea44f?style=flat-square)](#-no-external-dependencies)
-[![Version](https://img.shields.io/badge/wiki_tracks-v1.1.3-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/wiki_tracks-v1.2.0-217346?style=flat-square)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 
 > [!IMPORTANT]
 > **The component ships as a four-module production package.** Importing only `M_EXCEL_UI.bas` is not a valid installation and will fail to compile with *Sub or Function not defined*.
+
+> [!NOTE]
+> **Current release boundaries.** v1.2.0 keeps every v1.1.3 correction. It adds the optional `RibbonPolicy` of snapshot restore ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)) and stops a Scroll Bars change from changing the Workbook Tabs ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)). The final v1.2.0 head is certified on Excel before the tag ([#373](https://github.com/danielep71/VBA-EXCEL_UI/issues/373)); the release evidence names the Excel build and bitness. See [Current release boundaries](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#current-release-boundaries).
 
 > [!IMPORTANT]
 > In v1.1.2, the frame registry treated equal owned style bits as proof of a window's identity, so a recycled handle could reuse stale frame state, and a show re-applied any non-zero baseline, even one without a caption. From v1.1.3, each registry entry retains the Excel `Window` that owns its handle. A title bar counts as visible only when the complete `WS_CAPTION` mask (`WS_BORDER` and `WS_DLGFRAME`) is set, and a show reports success only when it reads that mask back. See [Title Bar / WinAPI Notes](Title-Bar---WinAPI-Notes).
@@ -106,7 +109,21 @@ The single-module installation must be **replaced**, not supplemented:
 3. Recompile.
 
 > [!NOTE]
-> No call site needs editing. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved; v1.1.0 only added members. Some behaviour is newly observable, though — for example a `TitleBar` or `Ribbon` failure where an earlier build wrote to the wrong window, or a shorter or `Empty` `FailureList`. Review the upgrade notes below and re-validate: a clean compile does not prove that nothing changed.
+> No call site needs editing. Every public procedure, enum member, parameter order and default from v1.0.1 is preserved; v1.1.0 and v1.2.0 only added members and optional trailing parameters. Some behaviour is newly observable, though — for example a `TitleBar` or `Ribbon` failure where an earlier build wrote to the wrong window, or a shorter or `Empty` `FailureList`. Review the upgrade notes below and re-validate: a clean compile does not prove that nothing changed.
+
+---
+
+## ⬆️ Upgrading from v1.1.3
+
+Replace **all four** `src/` modules together and recompile. No call site needs editing: `RibbonPolicy` is an optional trailing parameter of `UI_ResetExcelUIToSnapshot` and `UI_ResetExcelUIToSnapshot_WithResult`, and its default, `UI_RibbonRefuseInactiveWindow`, is the v1.1.3 behaviour. The new public enum `UIRibbonRestorePolicy` holds its values. If you validate with the test modules, import all six from the same tag.
+
+| Change | What you may see |
+|---|---|
+| Scroll Bars keep the Workbook Tabs | A call that changes only the Scroll Bars leaves each window's sheet tabs as they were, where v1.1.3 showed or hid them too. A failed write-back is reported as `WorkbookTabs [<window>]` ([#348](https://github.com/danielep71/VBA-EXCEL_UI/issues/348)) |
+| Opt-in Ribbon activation | Only when you pass `RibbonPolicy:=UI_RibbonActivateCapturedWindow`: restore activates the captured window and returns focus, which fires `Workbook_WindowActivate` and `Workbook_WindowDeactivate` in your code twice, and can report `RibbonActivate` or `RibbonFocus` ([#44](https://github.com/danielep71/VBA-EXCEL_UI/issues/44)) |
+| Re-entry guard | A restore or capture called from an event handler while a restore runs returns `False` with a `RestoreInProgress` entry, and a clear takes effect when the restore ends |
+
+See [Ribbon restore policies](Snapshots#ribbon-restore-policies) and the [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 
 ---
 
@@ -183,7 +200,7 @@ Option Private Module
 | Excel UI left hidden after an interrupted test | Project reset mid-run | Run `UI_ShowExcelUI` |
 | Certification refuses to start | A snapshot already exists | `UI_ClearExcelUIStateSnapshot`, then retry |
 | `TitleBar` failure on restore | The captured window has closed, or its retained `Window` no longer responds or reports another handle | Expected: nothing was written. Capture again, or use `UI_ShowExcelUI` |
-| `Ribbon` failure on restore | The captured window is closed or not the active window | Expected: nothing was written and no window was activated. Activate the captured window and restore again, or set the Ribbon with `UI_SetExcelUI` |
+| `Ribbon` failure on restore | The captured window is closed, or not the active window under the default `RibbonPolicy` | Expected: nothing was written and no window was activated. Activate the captured window and restore again, pass `RibbonPolicy:=UI_RibbonActivateCapturedWindow` (from v1.2.0), or set the Ribbon with `UI_SetExcelUI` |
 
 ---
 

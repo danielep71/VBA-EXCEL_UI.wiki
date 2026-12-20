@@ -49,6 +49,7 @@ UI_ClearExcelUIStateSnapshot
 ```vb
 UIVisibility
 UIWindowTargetScope
+UIRibbonRestorePolicy
 ```
 
 ### ✅ Release gate
