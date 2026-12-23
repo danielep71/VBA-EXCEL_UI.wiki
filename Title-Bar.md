@@ -1,4 +1,4 @@
-# Title bar
+# 🪟 Title bar
 
 > Applies to v1.3.0.
 
@@ -7,7 +7,7 @@ name and the minimize, maximize and close buttons. Excel offers no property to
 hide it, unlike the other seven elements. VBA Excel UI hides it through the
 Windows API, by changing the style of the window's frame.
 
-## What hiding it does
+## 👻 What hiding it does
 
 ```vb
 UI_SetExcelUI TitleBar:=UI_Hide
@@ -32,7 +32,7 @@ Showing it again puts back only these five bits and keeps every other bit of
 the current style. So a change that Excel or another add-in made to the frame
 in the meantime is kept, not undone.
 
-## Which window
+## 🪟 Which window
 
 Under Excel's Single Document Interface, each workbook window has its own
 frame. So the title-bar calls act on one window:
@@ -50,9 +50,9 @@ The calls on the active window refuse, and write nothing, in two cases:
 | `TitleBar \| the active Excel Window is not the active native frame` | Excel was switching windows during the call | Call again once the switch has finished |
 
 To hide the title bar of several windows, activate each in turn:
-[Recipes](Recipes#apply-a-shell-to-several-windows) shows how.
+[Recipes](Recipes#-apply-a-shell-to-several-windows) shows how.
 
-## How to get it back
+## 🆘 How to get it back
 
 1. **Run `UI_ShowExcelUI`**, or press **Ctrl+Shift+U** while the
    [add-in](Excel-Add-in) is loaded, with the window concerned active. It needs
@@ -68,7 +68,7 @@ A snapshot restore targets the captured window. If that window has closed, it
 reports `TitleBar | captured title-bar window is no longer open; no state was
 applied | …` and writes nothing: it never applies one window's frame to another.
 
-## Limits
+## 🚧 Limits
 
 - **Windows only, certified on 64-bit Office.** The 32-bit declarations are
   kept and checked statically, but I do not certify 32-bit Office.
@@ -85,7 +85,7 @@ applied | …` and writes nothing: it never applies one window's frame to anothe
   `WS_DLGFRAME` together. A frame with only one of them counts as hidden, and
   a show adds the missing one.
 
-## Repository documents
+## 📚 Repository documents
 
 - [README: Title-bar ownership](https://github.com/danielep71/VBA-EXCEL_UI#title-bar-ownership)
 - [docs/TITLE_BAR.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/TITLE_BAR.md):

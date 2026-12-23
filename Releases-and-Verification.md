@@ -1,4 +1,4 @@
-# Releases and verification
+# 📦 Releases and verification
 
 > Applies to v1.3.0. The add-in asset is first published with v1.4.0.
 
@@ -9,7 +9,7 @@ notes are the version's section of the
 [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md).
 Versions follow Semantic Versioning for the public `UI_*` API.
 
-## What a release carries
+## 📦 What a release carries
 
 | Asset | What it is | How to check it |
 |---|---|---|
@@ -24,7 +24,7 @@ Versions follow Semantic Versioning for the public `UI_*` API.
 [Testing and certification](Testing-and-Certification) explains what the
 evidence proves.
 
-## Check a source archive
+## 🔍 Check a source archive
 
 Download the archive and `SHA256SUMS` into one folder.
 
@@ -55,7 +55,7 @@ gh attestation verify SHA256SUMS --repo danielep71/VBA-EXCEL_UI
 A passing check proves that the file was built by this repository's workflow
 from the tag.
 
-## Check the demo workbook and the add-in
+## 🔍 Check the demo workbook and the add-in
 
 I build the demo workbook and the add-in on Windows with Excel, from a clean
 checkout of the tag, and attach them after the workflow has run. They carry no
@@ -79,7 +79,7 @@ unchanged. Before I attach either file, its build checks that:
 If you need more than that, build your own from the tag with
 `tools\Build-EXCEL_UI-Demo.cmd` or `tools\Build-EXCEL_UI-AddIn.cmd`.
 
-## Check the evidence files
+## 🧾 Check the evidence files
 
 Download the five evidence files into one folder and run:
 
@@ -87,7 +87,7 @@ Download the five evidence files into one folder and run:
 sha256sum -c VBA-EXCEL_UI-X.Y.Z-evidence-SHA256SUMS.txt
 ```
 
-## Which version should I use?
+## 🔢 Which version should I use?
 
 Use the latest release. Every module of one installation must come from the
 same release: a project that mixes versions does not compile. Read the
@@ -99,7 +99,7 @@ describes.
 To report a vulnerability, do not open an issue: follow
 [SECURITY](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/SECURITY.md).
 
-## Repository documents
+## 📚 Repository documents
 
 - [RELEASING](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/RELEASING.md):
   the release procedure,

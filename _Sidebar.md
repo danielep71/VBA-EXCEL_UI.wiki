@@ -1,30 +1,30 @@
 **[VBA Excel UI](Home)**
 
-**Start**
+**🚀 Start**
 
-- [Home](Home)
-- [Getting started](Getting-Started)
-- [Excel add-in](Excel-Add-in)
+- 🏠 [Home](Home)
+- 🚀 [Getting started](Getting-Started)
+- 🧩 [Excel add-in](Excel-Add-in)
 
-**Guides**
+**📖 Guides**
 
-- [Using the API](Using-the-API)
-- [Snapshots and the Ribbon policy](Snapshots-and-Ribbon-Policy)
-- [Title bar](Title-Bar)
-- [Recipes](Recipes)
-- [Demo workbook](Demo-Workbook)
-- [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
+- 🎯 [Using the API](Using-the-API)
+- 📸 [Snapshots and the Ribbon policy](Snapshots-and-Ribbon-Policy)
+- 🪟 [Title bar](Title-Bar)
+- 🍳 [Recipes](Recipes)
+- 🎬 [Demo workbook](Demo-Workbook)
+- 🧯 [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
 
-**Releases**
+**📦 Releases**
 
-- [Testing and certification](Testing-and-Certification)
-- [Releases and verification](Releases-and-Verification)
+- 🧪 [Testing and certification](Testing-and-Certification)
+- 📦 [Releases and verification](Releases-and-Verification)
 
-**Contributing**
+**🔧 Contributing**
 
-- [Development](Development)
+- 🔧 [Development](Development)
 
-**Repository**
+**📚 Repository**
 
 - [README](https://github.com/danielep71/VBA-EXCEL_UI#readme)
 - [INSTALLATION](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md)

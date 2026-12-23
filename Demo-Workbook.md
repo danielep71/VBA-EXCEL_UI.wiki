@@ -1,4 +1,4 @@
-# Demo workbook
+# 🎬 Demo workbook
 
 > Applies to v1.3.0. The demo sheet described here exists from v1.2.0 on.
 
@@ -7,7 +7,7 @@ API from buttons and check boxes. Use it to see what each element does on your
 host before you write code. It is an example of calling the API, not a second
 product: production code calls the API directly.
 
-## Get the workbook
+## 📥 Get the workbook
 
 **From a release.** Download `EXCEL_UI_DEMO_vX.Y.Z.xlsm` from the
 [release](https://github.com/danielep71/VBA-EXCEL_UI/releases) you install.
@@ -27,7 +27,7 @@ Demo_CreateDemoSheet
 On Windows, `tools\Build-EXCEL_UI-Demo.cmd` builds and checks the whole
 workbook from a clean checkout.
 
-## The sheet
+## 📄 The sheet
 
 ### Elements and the NOW column
 
@@ -53,8 +53,8 @@ Only **SELECT ALL**, **CLEAR ALL** and **RESET SHEET** change the check boxes.
 | **Target scope** | All windows · Active window · Active workbook windows | `TargetScope` of the actions: which windows the headings, sheet tabs and gridlines reach |
 | **Ribbon restore** | Refuse inactive window · Activate captured window · Leave Ribbon unchanged | `RibbonPolicy` of **RESTORE STATE** |
 
-[Using the API](Using-the-API#target-scopes-uiwindowtargetscope) and
-[Snapshots and the Ribbon policy](Snapshots-and-Ribbon-Policy#the-ribbon-policy)
+[Using the API](Using-the-API#-target-scopes-uiwindowtargetscope) and
+[Snapshots and the Ribbon policy](Snapshots-and-Ribbon-Policy#-the-ribbon-policy)
 explain both.
 
 ### Buttons
@@ -82,7 +82,7 @@ check boxes.
 **LAST RESULT** lists every entry the API returned for the last action, so a
 partial result never looks like a success.
 
-## Things to try
+## 🧪 Things to try
 
 1. Press **CAPTURE STATE**, then **KIOSK**. Press **RESTORE STATE**: your
    layout comes back.
@@ -94,14 +94,14 @@ partial result never looks like a success.
    **RESTORE STATE** there, once with each **Ribbon restore** choice. **LAST
    RESULT** shows how each policy treats a captured window that is not active.
 
-## Caveats
+## 🚧 Caveats
 
 - `Demo_CreateDemoSheet` and **RESET SHEET** delete every cell and shape of
   `DEMO_UI` and build it again: do not keep other data on that sheet. They
   refuse a protected sheet.
 - Never use the demo procedures from production code; call the API.
 
-## Repository documents
+## 📚 Repository documents
 
 - [README: Demo and release assets](https://github.com/danielep71/VBA-EXCEL_UI#demo-and-release-assets)
 - [docs/EXAMPLES.md: Demo quick start](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXAMPLES.md#10-demo-quick-start)

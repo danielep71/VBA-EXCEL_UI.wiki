@@ -1,14 +1,14 @@
-# Recipes
+# 🍳 Recipes
 
 > Applies to v1.3.0.
 
 Complete code for common cases. Each recipe assumes that the four production
-modules are imported into the workbook ([Getting started](Getting-Started#b-import-the-modules)).
+modules are imported into the workbook ([Getting started](Getting-Started#-b-import-the-modules)).
 Pass arguments by name, as the recipes do.
 
 ---
 
-## A lighter shell for analysts
+## 📊 A lighter shell for analysts
 
 Remove the chrome but keep what helps with the data: headings, sheet tabs,
 gridlines and the formula bar.
@@ -31,7 +31,7 @@ To get the full Excel interface back, run `UI_ShowExcelUI`.
 
 ---
 
-## Clean up the sheet only
+## 🧹 Clean up the sheet only
 
 Hide the worksheet aids of the window in front of the user and leave
 everything else as it is. Omitted arguments are `UI_LeaveUnchanged`.
@@ -50,7 +50,7 @@ Other windows keep their headings, tabs and gridlines.
 
 ---
 
-## Hide on open, restore on close
+## 🔁 Hide on open, restore on close
 
 The pattern most application-style workbooks want: the workbook takes over the
 interface while it is open and gives the user's own layout back when it
@@ -89,7 +89,7 @@ End Sub
 
 ---
 
-## A kiosk or dashboard workbook
+## 📺 A kiosk or dashboard workbook
 
 A workbook that shows one screen and nothing else. It hides the interface only
 when it is sure it can give it back, and it offers its own way out.
@@ -135,7 +135,7 @@ End Sub
 
 ---
 
-## Apply a shell to several windows
+## 🪟 Apply a shell to several windows
 
 The Ribbon and the title bar act on the active window only, so a shell for
 every window has to visit each one. The window-level elements reach every
@@ -172,7 +172,7 @@ for the other windows, run the same loop with `UI_Show`.
 
 ---
 
-## Tell the user what failed
+## 💬 Tell the user what failed
 
 A plain call writes its failures to the Immediate Window, which a user never
 sees. When the outcome matters to them, take the failures as data:
@@ -199,12 +199,12 @@ End Sub
 ```
 
 `FailureCount` is always right; the list can be shorter under memory pressure,
-so loop over its own bounds. [Using the API](Using-the-API#structured-results-the-_withresult-calls)
+so loop over its own bounds. [Using the API](Using-the-API#-structured-results-the-_withresult-calls)
 explains why.
 
 ---
 
-## Keep a way back during development
+## 🆘 Keep a way back during development
 
 Put a macro that shows everything on the Quick Access Toolbar while you
 develop. It needs no snapshot, so it also works after a VBA reset.
@@ -217,7 +217,7 @@ End Sub
 
 With the [add-in](Excel-Add-in) loaded, **Ctrl+Shift+U** does the same.
 
-## Repository documents
+## 📚 Repository documents
 
 - [docs/EXAMPLES.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXAMPLES.md):
   twelve examples, from a lighter shell to verifying a restore

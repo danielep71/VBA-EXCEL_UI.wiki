@@ -1,4 +1,4 @@
-# Snapshots and the Ribbon policy
+# 📸 Snapshots and the Ribbon policy
 
 > Applies to v1.3.0.
 
@@ -6,7 +6,7 @@
 your code hid it. A **snapshot** does: capture the state first, change what
 you need, and restore it when you are done.
 
-## Capture, restore, clear
+## 📸 Capture, restore, clear
 
 ```vb
 UI_CaptureExcelUIState          'Remember the current state
@@ -28,7 +28,7 @@ recorded for every window, and the Ribbon and the title bar for the window that
 is active at the capture, because Excel offers them only for that window.
 The `_WithResult` forms, `UI_CaptureExcelUIState_WithResult` and
 `UI_ResetExcelUIToSnapshot_WithResult`, return the failures as data
-([Using the API](Using-the-API#structured-results-the-_withresult-calls)).
+([Using the API](Using-the-API#-structured-results-the-_withresult-calls)).
 
 ### Where the snapshot lives
 
@@ -56,7 +56,7 @@ not captured. So `UI_CaptureExcelUIState_WithResult` can return `False` while
 `UI_HasExcelUIStateSnapshot` is `True`: the snapshot exists, and the failure
 list names what it lacks.
 
-## Window identity
+## 🔗 Window identity
 
 The snapshot keeps the `Window` object of each captured window, and for the
 title bar the window handle that object reported. Restore never picks a window
@@ -75,7 +75,7 @@ A closed window appears in the results as:
 WindowIdentity [Book1 :: Book1] | captured window is no longer open or usable; no state was applied | …
 ```
 
-## The Ribbon policy
+## 🎀 The Ribbon policy
 
 Each workbook window has its own Ribbon, but Excel offers no way to read or
 write the Ribbon of a window that is not active. Capture therefore records the
@@ -195,7 +195,7 @@ restored. A restore or capture called from the handler returns `False` with a
 `UI_ClearExcelUIStateSnapshot` called from the handler takes effect when the
 restore ends.
 
-## Repository documents
+## 📚 Repository documents
 
 - [README: Snapshot lifecycle and identity](https://github.com/danielep71/VBA-EXCEL_UI#snapshot-lifecycle-and-identity)
 - [README: Ribbon restore policies](https://github.com/danielep71/VBA-EXCEL_UI#ribbon-restore-policies)

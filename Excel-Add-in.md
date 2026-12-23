@@ -1,4 +1,4 @@
-# Excel add-in
+# 🧩 Excel add-in
 
 > Applies to v1.4.0, not released yet. The add-in is on `main` and is first
 > published with v1.4.0.
@@ -6,10 +6,10 @@
 The add-in, `EXCEL_UI_vX.Y.Z.xlam`, puts the features of VBA Excel UI on a
 Ribbon tab, for people who do not write VBA. It holds the four production
 modules and one module of its own, `M_EXCEL_UI_ADDIN`, which answers the
-buttons. [Getting started](Getting-Started#a-load-the-add-in) explains how to
+buttons. [Getting started](Getting-Started#-a-load-the-add-in) explains how to
 load it.
 
-## The Excel UI tab
+## 🎀 The Excel UI tab
 
 The tab has three groups:
 
@@ -73,7 +73,7 @@ the capture is reported, never replaced by another one.
 **Show all UI** shows everything. It does not put back what you had before:
 use **Capture** and **Restore** for that.
 
-## Ctrl+Shift+U
+## 🆘 Ctrl+Shift+U
 
 **Ctrl+Shift+U** runs **Show all UI**. Use it when the Ribbon is hidden, because
 the tab is hidden with it.
@@ -82,7 +82,7 @@ While the add-in is loaded, the shortcut replaces Excel's own Ctrl+Shift+U,
 which expands and collapses the formula bar. The add-in gives the shortcut back
 to Excel when you unload it or close Excel.
 
-## When something goes wrong
+## 🚨 When something goes wrong
 
 The add-in never stops on an error. When an action does not complete, it shows
 a message titled **Excel UI** that names the action and lists each failure, for
@@ -96,10 +96,10 @@ btnRestore did not complete.
 ```
 
 Each line has the form `Stage | Detail`, the same entries the API returns.
-[Troubleshooting](Troubleshooting-and-FAQ#failure-entries) explains the common
+[Troubleshooting](Troubleshooting-and-FAQ#-failure-entries) explains the common
 ones.
 
-## Security notice
+## 🔐 Security notice
 
 The add-in is not signed. Excel applies your macro settings to it:
 
@@ -111,9 +111,9 @@ The add-in is not signed. Excel applies your macro settings to it:
 - If your organization allows it, keep the file in a trusted location instead.
 
 Do not lower your macro settings for it. If the buttons do nothing, see
-[the add-in tab does nothing](Troubleshooting-and-FAQ#the-add-in-tab-does-nothing).
+[the add-in tab does nothing](Troubleshooting-and-FAQ#-the-add-in-tab-does-nothing).
 
-## Update and remove
+## 🔄 Update and remove
 
 1. Press **Show all UI**, so that no element stays hidden.
 2. In **File → Options → Add-ins → Excel Add-ins → Go…**, clear the box of the
@@ -121,7 +121,7 @@ Do not lower your macro settings for it. If the buttons do nothing, see
 3. To update, load the new file. Each version has its own file name, so clear
    the old one first; otherwise both tabs appear, and both claim Ctrl+Shift+U.
 
-## FAQ
+## ❓ FAQ
 
 **Does the add-in change my workbooks?**
 It adds no code to them and runs nothing when a workbook opens. Headings,
@@ -149,7 +149,7 @@ examples.
 No. It is not a security boundary: a user who knows Excel can show every
 element again.
 
-## Repository documents
+## 📚 Repository documents
 
 - [INSTALLATION: Excel add-in](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#excel-add-in)
 - [INSTALLATION: Update or remove the add-in](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#update-or-remove-the-add-in)

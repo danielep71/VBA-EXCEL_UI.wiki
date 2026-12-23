@@ -1,11 +1,11 @@
-# Development
+# 🔧 Development
 
 > Applies to `main`.
 
 This page is a map for changing the code. The rules themselves are in
 [CONTRIBUTING](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CONTRIBUTING.md).
 
-## Repository layout
+## 📁 Repository layout
 
 | Location | What it holds |
 |---|---|
@@ -42,7 +42,7 @@ flowchart TD
 [docs/ARCHITECTURE.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/ARCHITECTURE.md)
 describes what each module owns and how a call flows through them.
 
-## The tools
+## 🧰 The tools
 
 | Task | Command | Needs |
 |---|---|---|
@@ -72,7 +72,7 @@ Install Ruff and mypy from the hash-locked requirements:
 python3 -m pip install --require-hashes --only-binary=:all: -r tools/requirements-quality-ci.txt
 ```
 
-## The VBA source
+## 📝 The VBA source
 
 - Edit the exported `.bas` files, never only a workbook. The repository is
   the source; a workbook is built from it.
@@ -87,7 +87,7 @@ python3 -m pip install --require-hashes --only-binary=:all: -r tools/requirement
   real Excel host; static checks cannot replace it
   ([Testing and certification](Testing-and-Certification)).
 
-## From issue to merge
+## 🔀 From issue to merge
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ flowchart LR
 Behaviour is documented in `README.md`, `INSTALLATION.md` or `docs/`. This Wiki
 is a guide that links to those files; I review it for each release.
 
-## Repository documents
+## 📚 Repository documents
 
 - [CONTRIBUTING](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CONTRIBUTING.md)
 - [docs/REPOSITORY_STRUCTURE.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/REPOSITORY_STRUCTURE.md)

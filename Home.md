@@ -1,4 +1,10 @@
-# VBA Excel UI
+# 🏠 VBA Excel UI
+
+[![Release](https://img.shields.io/github/v/release/danielep71/VBA-EXCEL_UI?style=for-the-badge&label=Release&color=2ea44f)](https://github.com/danielep71/VBA-EXCEL_UI/releases/latest)
+[![Excel VBA](https://img.shields.io/badge/Excel_VBA-64--bit-217346?style=for-the-badge&logo=microsoft-excel&logoColor=white)](Getting-Started)
+[![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](Getting-Started)
+[![Excel certification](https://img.shields.io/badge/Excel_certification-6%2F6_units_PASS-2ea44f?style=for-the-badge)](Testing-and-Certification)
+[![License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/LICENSE)
 
 > Applies to v1.3.0. The Excel add-in pages describe v1.4.0, which is not
 > released yet.
@@ -22,7 +28,7 @@ data.
        src="https://github.com/user-attachments/assets/702a3603-3744-4012-8a4c-fcf44d39bba8">
 </p>
 
-## Who it is for
+## 👥 Who it is for
 
 - **People who use Excel and do not write VBA.** Load the add-in and use the
   **Excel UI** tab: see [Excel add-in](Excel-Add-in).
@@ -30,7 +36,7 @@ data.
   `UI_SetExcelUI`, `UI_HideExcelUI` and `UI_ShowExcelUI`: see
   [Getting started](Getting-Started) and [Using the API](Using-the-API).
 
-## Current version
+## 📌 Current version
 
 The current release is
 [v1.3.0](https://github.com/danielep71/VBA-EXCEL_UI/releases/tag/v1.3.0). It
@@ -39,7 +45,7 @@ Excel for macOS, Excel for the web and 32-bit Office are not certified. The
 [changelog](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/CHANGELOG.md)
 lists what each release changed.
 
-## Start here
+## 🧭 Start here
 
 | I want to… | Read |
 |---|---|
@@ -58,10 +64,10 @@ lists what each release changed.
 > [!TIP]
 > If the Excel interface is stuck hidden, run `UI_ShowExcelUI` in the
 > Immediate Window (Alt+F11, then Ctrl+G), or press Ctrl+Shift+U while the
-> add-in is loaded. [Troubleshooting](Troubleshooting-and-FAQ#excel-is-stuck-hidden)
+> add-in is loaded. [Troubleshooting](Troubleshooting-and-FAQ#-excel-is-stuck-hidden)
 > explains what else to try.
 
-## Repository documents
+## 📚 Repository documents
 
 This Wiki is a guide. The exact rules, signatures and procedures are in the
 repository, next to the code, and each page links to the ones it relies on:

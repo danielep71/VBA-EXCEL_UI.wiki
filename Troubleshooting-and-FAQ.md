@@ -1,8 +1,8 @@
-# Troubleshooting and FAQ
+# 🧯 Troubleshooting and FAQ
 
 > Applies to v1.3.0, and to v1.4.0, not released yet, for the add-in.
 
-## Excel is stuck hidden
+## 🆘 Excel is stuck hidden
 
 Bring every element back, in this order, until it works:
 
@@ -19,24 +19,24 @@ Bring every element back, in this order, until it works:
 `UI_ShowExcelUI` shows everything; it does not put back the layout you had. If
 you still have a snapshot, `UI_ResetExcelUIToSnapshot` does.
 
-## Symptoms
+## 🩺 Symptoms
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| *Sub or Function not defined* when you compile | Only some of the four modules were imported | Import all four modules of `src/`, from one release, in order ([Getting started](Getting-Started#b-import-the-modules)) |
+| *Sub or Function not defined* when you compile | Only some of the four modules were imported | Import all four modules of `src/`, from one release, in order ([Getting started](Getting-Started#-b-import-the-modules)) |
 | *Ambiguous name detected* | A module was imported twice, or an old single-module version is still there | Remove the duplicates and import each module once |
-| The Ribbon changed on the wrong window | The Ribbon acts on the active window | Activate the window you mean first ([Using the API](Using-the-API#the-eight-elements)) |
-| The title bar changed on the wrong window | Same as the Ribbon | Activate the window you mean first ([Title bar](Title-Bar#which-window)) |
-| Restore left the Ribbon as it was | The captured window was not active, under the default policy | Activate it and restore again, or pass `UI_RibbonActivateCapturedWindow` ([Ribbon policy](Snapshots-and-Ribbon-Policy#the-ribbon-policy)) |
+| The Ribbon changed on the wrong window | The Ribbon acts on the active window | Activate the window you mean first ([Using the API](Using-the-API#-the-eight-elements)) |
+| The title bar changed on the wrong window | Same as the Ribbon | Activate the window you mean first ([Title bar](Title-Bar#-which-window)) |
+| Restore left the Ribbon as it was | The captured window was not active, under the default policy | Activate it and restore again, or pass `UI_RibbonActivateCapturedWindow` ([Ribbon policy](Snapshots-and-Ribbon-Policy#-the-ribbon-policy)) |
 | Restore did not change a new window | Nothing was captured for it | Capture after the window opens |
 | Restore reports a closed window | The captured window was closed | Expected: the state is never written to another window. Capture again |
 | `Ribbon:=UI_Hide` does nothing, other elements respond | Ribbon control is best effort and depends on legacy macro support | Wait a moment, then check with `Test_EXCEL_UI_RunCore` or the demo's **NOW** column |
-| A thin strip remains when the title bar is hidden | The Windows API path is best effort | Try both the restored and maximized states ([Title bar](Title-Bar#limits)) |
-| A show did not bring back the exact frame I had | Another component changed the frame while it was hidden | Intended: the component adopts the live frame ([Title bar](Title-Bar#limits)) |
+| A thin strip remains when the title bar is hidden | The Windows API path is best effort | Try both the restored and maximized states ([Title bar](Title-Bar#-limits)) |
+| A show did not bring back the exact frame I had | Another component changed the frame while it was hidden | Intended: the component adopts the live frame ([Title bar](Title-Bar#-limits)) |
 | A test runner refuses to start | A snapshot exists, and the runners never replace yours | Run `UI_ClearExcelUIStateSnapshot`, then try again |
 | Failures in the Immediate Window, but the code went on | Normal: one failed element does not stop the others | Use a `_WithResult` call to get them as data |
 
-## The add-in tab does nothing
+## 🧩 The add-in tab does nothing
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -51,7 +51,7 @@ Excel can tell you why it rejected a Ribbon: turn on **File → Options →
 Advanced → General → Show add-in user interface errors**, restart Excel and
 load the add-in again.
 
-## Failure entries
+## 📋 Failure entries
 
 Every failure is one line, `Stage | Detail`. A plain call writes it to the
 Immediate Window as `ProcName failed @ Stage | Detail`; a `_WithResult` call
@@ -74,7 +74,7 @@ and the add-in's message return it as data. The common ones:
 [docs/TROUBLESHOOTING.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/TROUBLESHOOTING.md)
 explains every entry.
 
-## FAQ
+## ❓ FAQ
 
 **Does the snapshot survive closing Excel?**
 No. It lives in the memory of the VBA project and is lost on a VBA reset, when
@@ -106,7 +106,7 @@ writes its evidence to `%TEMP%`.
 **Which licence?**
 MIT.
 
-## Repository documents
+## 📚 Repository documents
 
 - [docs/TROUBLESHOOTING.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/TROUBLESHOOTING.md)
 - [README: Emergency recovery](https://github.com/danielep71/VBA-EXCEL_UI#emergency-recovery)

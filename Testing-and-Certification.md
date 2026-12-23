@@ -1,4 +1,4 @@
-# Testing and certification
+# 🧪 Testing and certification
 
 > Applies to v1.3.0. On `main`, the scripted Excel checks also build and try
 > the add-in planned for v1.4.0.
@@ -7,7 +7,7 @@ Static checks cannot prove how Excel behaves. Every release is therefore
 certified on a real Windows Excel host, and the evidence of that run is
 published with the release.
 
-## The test modules
+## 🧪 The test modules
 
 The six modules of `test/` are optional. Import them after the four production
 modules, from the same commit, in the order of the development table of
@@ -35,7 +35,7 @@ While you develop, run the narrowest runner that covers your change. The
 interactive runners record no case inventory and produce no evidence, so their
 result never stands for a release.
 
-## The release gate
+## ✅ The release gate
 
 `Test_EXCEL_UI_RunReleaseCertification` runs six units and ends with a verdict
 line. A passing run reads:
@@ -60,7 +60,7 @@ every finding.
 The run writes `EXCEL_UI_certification_<timestamp>.json` and `.txt` to
 `%TEMP%`. Both name the Excel build, the host and every case.
 
-## Certify a commit
+## 🔏 Certify a commit
 
 On Windows, from a clean checkout:
 
@@ -96,7 +96,7 @@ Validate a bundle again at any time, without Excel:
 python3 tools/check_excel_evidence.py <bundle> --commit <full-sha>
 ```
 
-## Run every Excel check
+## 🏃 Run every Excel check
 
 ```powershell
 cd <your clone>
@@ -114,7 +114,7 @@ Excel meanwhile.
 `Test_EXCEL_UI_RunCore` only, in about a minute. Use it after each VBA edit;
 it is never release evidence.
 
-## What a release publishes
+## 📦 What a release publishes
 
 For each release, the certification bundle is bound to the tag and published
 as five files:
@@ -129,7 +129,7 @@ Only a `.md` file or a path under `docs/` may change between the certified
 commit and the tagged one, and the evidence lists each such path.
 [Releases and verification](Releases-and-Verification) shows how to check them.
 
-## Repository documents
+## 📚 Repository documents
 
 - [README: Regression testing](https://github.com/danielep71/VBA-EXCEL_UI#regression-testing)
 - [docs/EXCEL.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXCEL.md):

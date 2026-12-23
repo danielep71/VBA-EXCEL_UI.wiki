@@ -1,4 +1,4 @@
-# Getting started
+# 🚀 Getting started
 
 > Applies to v1.3.0 for the modules, and to v1.4.0, not released yet, for the
 > add-in.
@@ -7,14 +7,14 @@ There are two ways in. Pick the one that fits you; both take about ten minutes.
 
 | Path | For | You need |
 |---|---|---|
-| [A. Load the add-in](#a-load-the-add-in) | Using the features from a Ribbon tab | Desktop Excel for Windows, and permission to load an add-in |
-| [B. Import the modules](#b-import-the-modules) | Calling the API from your own VBA | Desktop Excel for Windows, the VBA editor, and a macro-enabled workbook |
+| [A. Load the add-in](#-a-load-the-add-in) | Using the features from a Ribbon tab | Desktop Excel for Windows, and permission to load an add-in |
+| [B. Import the modules](#-b-import-the-modules) | Calling the API from your own VBA | Desktop Excel for Windows, the VBA editor, and a macro-enabled workbook |
 
 Both need desktop Excel for Windows. I certify releases on 64-bit Office only.
 
 ---
 
-## A. Load the add-in
+## 🧩 A. Load the add-in
 
 The add-in is a release asset from v1.4.0 on. Until v1.4.0 is published, you
 can build it from a clone of the repository with
@@ -46,12 +46,12 @@ describes.
    **Ctrl+Shift+U**: every element comes back, the Ribbon included.
 
 If the buttons do nothing, see
-[the add-in does nothing](Troubleshooting-and-FAQ#the-add-in-tab-does-nothing).
+[the add-in does nothing](Troubleshooting-and-FAQ#-the-add-in-tab-does-nothing).
 The [Excel add-in](Excel-Add-in) page describes every button.
 
 ---
 
-## B. Import the modules
+## 💻 B. Import the modules
 
 The component is four modules, and all four are required. Importing only
 `M_EXCEL_UI.bas` is not a valid installation.
@@ -110,14 +110,14 @@ From a clone of the repository on Windows, `tools\Sync-EXCEL_UI-VBA.cmd`
 imports the modules into a closed `.xlsm` for you
 ([docs/EXCEL.md](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXCEL.md#workbook-sync)).
 
-## Next steps
+## 👉 Next steps
 
 - [Using the API](Using-the-API): every call, the target scopes and the
   structured results.
 - [Recipes](Recipes): complete code for a dashboard, an analyst view and more.
 - [Demo workbook](Demo-Workbook): try every feature from one sheet.
 
-## Repository documents
+## 📚 Repository documents
 
 - [INSTALLATION: Production source package](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#production-source-package)
 - [INSTALLATION: Excel add-in](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/INSTALLATION.md#excel-add-in)

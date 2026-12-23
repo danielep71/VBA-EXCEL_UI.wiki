@@ -1,4 +1,4 @@
-# Using the API
+# 🎯 Using the API
 
 > Applies to v1.3.0. The API is unchanged on `main`.
 
@@ -7,7 +7,7 @@ private services: call them only through `M_EXCEL_UI`. The supported surface
 is three enums and ten procedures, covered by Semantic Versioning: a minor
 or patch upgrade needs no call site edited.
 
-## The eight elements
+## 🧱 The eight elements
 
 | Element | Argument | Where it applies | `TargetScope` reaches it |
 |---|---|---|:---:|
@@ -28,7 +28,7 @@ When the scroll bars change, Excel also changes the sheet tabs of each window.
 The API writes back the sheet tabs each window had, so a call that changes
 only the scroll bars leaves the sheet tabs as they were.
 
-## Show, hide or leave alone: `UIVisibility`
+## 🙈 Show, hide or leave alone: `UIVisibility`
 
 ```vb
 Public Enum UIVisibility
@@ -45,7 +45,7 @@ End Enum
 - A number outside the enum is reported as `invalid UIVisibility value: <n>`,
   never treated as a hide.
 
-## The calls
+## 📞 The calls
 
 | Call | What it does |
 |---|---|
@@ -72,7 +72,7 @@ Pass every argument by name. The order of the parameters is stable, but named
 arguments say what each value is for, and `TargetScope` comes after
 `FailureCount` and `FailureList` in `UI_SetExcelUI_WithResult`.
 
-## Target scopes: `UIWindowTargetScope`
+## 🎯 Target scopes: `UIWindowTargetScope`
 
 `TargetScope` decides which windows the window-level elements reach: headings,
 sheet tabs and gridlines. It does not extend the Ribbon or the title bar to
@@ -119,9 +119,9 @@ failure is recorded; the other elements are still applied:
 | A value outside the enum | `TargetScope \| invalid UIWindowTargetScope value: <n>` |
 
 To give several windows the same Ribbon or title bar, activate each in turn:
-see [Recipes](Recipes#apply-a-shell-to-several-windows).
+see [Recipes](Recipes#-apply-a-shell-to-several-windows).
 
-## What happens when something fails
+## 🚑 What happens when something fails
 
 The component works on a best-effort basis:
 
@@ -142,7 +142,7 @@ UI_SetExcelUI failed @ TitleBar | no active Excel Window is available
 `Headings [Book1 :: Book1]`, `TargetScope` or `Unexpected`. `Detail` is the
 error text from Excel or the reason for the refusal.
 
-## Structured results: the `_WithResult` calls
+## 📋 Structured results: the `_WithResult` calls
 
 Use a `_WithResult` call when your code must know the outcome: before it
 hides the UI of a user who cannot get it back alone, in a test, or when you
@@ -197,7 +197,7 @@ Three rules keep the result correct:
 
 Both buffers are cleared when the call starts.
 
-## Repository documents
+## 📚 Repository documents
 
 - [README: Public API](https://github.com/danielep71/VBA-EXCEL_UI#public-api)
 - [README: Target scopes](https://github.com/danielep71/VBA-EXCEL_UI#target-scopes)
