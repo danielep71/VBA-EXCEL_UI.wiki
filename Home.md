@@ -28,6 +28,10 @@ data.
        src="https://github.com/user-attachments/assets/702a3603-3744-4012-8a4c-fcf44d39bba8">
 </p>
 
+| On a Ribbon tab, with the add-in | From VBA, as in the demo workbook |
+|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/addin-tab.png" alt="The Excel UI tab of the add-in"> | <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/demo-kiosk.png" alt="The demo workbook with all eight elements hidden"> |
+
 ## 👥 Who it is for
 
 - **People who use Excel and do not write VBA.** Load the add-in and use the

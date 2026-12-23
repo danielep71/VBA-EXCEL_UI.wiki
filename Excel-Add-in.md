@@ -11,6 +11,10 @@ load it.
 
 ## 🎀 The Excel UI tab
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/addin-tab.png" alt="The Excel UI tab: the Elements (active window), Snapshot and Recovery groups">
+</p>
+
 The tab has three groups:
 
 | Group | Buttons |
@@ -44,6 +48,10 @@ switch to another window, or change an element from Excel's **View** tab,
 press **Refresh** so that the buttons show the window in front of you.
 
 When an element cannot be read, its button is shown as not pressed.
+
+| Gridlines pressed: visible | Gridlines released: hidden |
+|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/addin-gridlines-shown.png" alt="Gridlines pressed and the gridlines visible"> | <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/addin-gridlines-hidden.png" alt="Gridlines released and the gridlines hidden"> |
 
 ### Snapshot
 

@@ -29,6 +29,10 @@ workbook from a clean checkout.
 
 ## 📄 The sheet
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/demo-sheet.png" alt="The DEMO_UI sheet: action, selection, preset and snapshot buttons on the left; the elements with their NOW column and the options on the right">
+</p>
+
 ### Elements and the NOW column
 
 | Section | Rows |
@@ -76,6 +80,10 @@ explain both.
 
 The preset views and **SHOW ALL UI** apply a complete state and ignore the
 check boxes.
+
+| KIOSK: all eight elements hidden | ANALYST: Ribbon hidden, the rest shown |
+|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/demo-kiosk.png" alt="The demo sheet after KIOSK: no Ribbon, title bar, formula bar, headings, sheet tabs, gridlines, scroll bars or status bar"> | <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/demo-analyst.png" alt="The demo sheet after ANALYST: the Ribbon is hidden, the title bar, formula bar, headings, sheet tabs, scroll bars and status bar are shown"> |
 
 ### LAST RESULT
 

@@ -16,6 +16,10 @@ Both need desktop Excel for Windows. I certify releases on 64-bit Office only.
 
 ## 🧩 A. Load the add-in
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/danielep71/VBA-EXCEL_UI/images/addin-tab.png" alt="The Excel UI tab of the add-in">
+</p>
+
 The add-in is a release asset from v1.4.0 on. Until v1.4.0 is published, you
 can build it from a clone of the repository with
 `tools\Build-EXCEL_UI-AddIn.cmd`, as
