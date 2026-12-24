@@ -90,7 +90,12 @@ Private Sub Workbook_BeforeClose(Cancel As Boolean)
     If Not Me.Saved Then
         Select Case MsgBox("Save changes to " & Me.Name & "?", vbYesNoCancel + vbQuestion)
             Case vbYes
+                'A cancelled save, or Save As, leaves the workbook unsaved
                 Me.Save
+                If Not Me.Saved Then
+                    Cancel = True
+                    Exit Sub
+                End If
             Case vbNo
                 Me.Saved = True
             Case Else
@@ -116,7 +121,8 @@ End Sub
 - Restore writes back every window that was open at capture, so a change made
   to another of those workbooks while this one is open is undone when it closes.
 - The workbook asks about unsaved changes itself, so a close cancelled at that
-  prompt keeps the interface and the snapshot.
+  prompt, or a save that does not complete, keeps the interface and the
+  snapshot.
 - `UI_RibbonActivateCapturedWindow` restores the Ribbon even when the workbook
   is closed from another window. It runs your window activation events twice;
   use the default policy if that is a problem
