@@ -44,10 +44,13 @@ you are looking at. Excel itself keeps one status bar, formula bar and
 scroll-bar setting for all its windows, so those three change everywhere.
 
 The tab reads the elements again after each of its own actions. When you
-switch to another window, or change an element from Excel's **View** tab,
-press **Refresh** so that the buttons show the window in front of you.
+switch to another window, open a workbook, or change an element from Excel's
+**View** tab, press **Refresh** so that the buttons show the window in front
+of you.
 
-When an element cannot be read, its button is shown as not pressed.
+When an element cannot be read, its button is unavailable. With no workbook
+open, for example, the add-in cannot read the headings, sheet tabs, gridlines
+and title bar: open a workbook and press **Refresh**.
 
 | Gridlines pressed: visible | Gridlines released: hidden |
 |---|---|
@@ -60,6 +63,9 @@ When an element cannot be read, its button is shown as not pressed.
 | **Capture** | Remembers the current state: the status bar, scroll bars and formula bar, the headings, sheet tabs and gridlines of every window, and the Ribbon and title bar of the active window. A new capture replaces the earlier one. |
 | **Restore** | Puts every element back as it was at the last capture. The capture is kept, so you can restore it again. |
 | **Clear** | Forgets the captured state. |
+
+**Restore** and **Clear** are unavailable until you capture, and again after
+**Clear**.
 
 **Restore** follows the default Ribbon policy: it restores the Ribbon only
 while the window that was active at the capture is active again. If another
@@ -93,11 +99,11 @@ to Excel when you unload it or close Excel.
 ## 🚨 When something goes wrong
 
 The add-in never stops on an error. When an action does not complete, it shows
-a message titled **Excel UI** that names the action and lists each failure, for
-example:
+a message titled **Excel UI** that names the button by its label on the tab and
+lists each failure, for example:
 
 ```text
-btnRestore did not complete.
+"Restore" did not complete.
 
 1 failure(s):
 - Ribbon | captured Ribbon window is not the active window; …
