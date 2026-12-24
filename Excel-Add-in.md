@@ -123,7 +123,10 @@ Do not lower your macro settings for it. If the buttons do nothing, see
 
 ## 🔄 Update and remove
 
-1. Press **Show all UI**, so that no element stays hidden.
+1. Press **Show all UI** in each window where the Ribbon or the title bar is
+   hidden: it shows them in the active window only. Check that every window
+   shows them before you go on, because once the add-in is unloaded neither the
+   tab nor Ctrl+Shift+U can bring them back.
 2. In **File → Options → Add-ins → Excel Add-ins → Go…**, clear the box of the
    add-in, then close Excel and delete the file.
 3. To update, load the new file. Each version has its own file name, so clear

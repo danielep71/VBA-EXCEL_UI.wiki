@@ -53,39 +53,78 @@ Other windows keep their headings, tabs and gridlines.
 ## 🔁 Hide on open, restore on close
 
 The pattern most application-style workbooks want: the workbook takes over the
-interface while it is open and gives the user's own layout back when it
-closes. Put this in `ThisWorkbook`:
+interface of its own windows while it is open, checks each result, and gives
+the user's layout back when it really closes. Put this in `ThisWorkbook`:
 
 ```vb
 Private Sub Workbook_Open()
-    UI_CaptureExcelUIState
+    Dim OK As Boolean
+    Dim FailureCount As Long
+    Dim FailureList As Variant
 
-    UI_SetExcelUI _
-        Ribbon:=UI_Hide, _
-        StatusBar:=UI_Hide, _
-        Headings:=UI_Hide, _
-        WorkbookTabs:=UI_Hide, _
-        Gridlines:=UI_Hide
+    'Record the state to return to; a partial capture is still usable
+    OK = UI_CaptureExcelUIState_WithResult(FailureCount, FailureList)
+    If Not UI_HasExcelUIStateSnapshot Then Exit Sub
+
+    'Change only this workbook's windows: it is the active workbook here
+    OK = UI_SetExcelUI_WithResult( _
+            Ribbon:=UI_Hide, _
+            StatusBar:=UI_Hide, _
+            Headings:=UI_Hide, _
+            WorkbookTabs:=UI_Hide, _
+            Gridlines:=UI_Hide, _
+            FailureCount:=FailureCount, _
+            FailureList:=FailureList, _
+            TargetScope:=UI_TargetActiveWorkbookWindows)
+
+    'Undo a partial change rather than leave a half-configured shell
+    If Not OK Then OK = UI_ResetExcelUIToSnapshot_WithResult(FailureCount, FailureList)
 End Sub
 
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
-    UI_ResetExcelUIToSnapshot RibbonPolicy:=UI_RibbonActivateCapturedWindow
+    Dim OK As Boolean
+    Dim FailureCount As Long
+    Dim FailureList As Variant
+
+    'Ask about unsaved changes here, so Excel's own prompt cannot cancel the close
+    If Not Me.Saved Then
+        Select Case MsgBox("Save changes to " & Me.Name & "?", vbYesNoCancel + vbQuestion)
+            Case vbYes
+                Me.Save
+            Case vbNo
+                Me.Saved = True
+            Case Else
+                Cancel = True
+                Exit Sub
+        End Select
+    End If
+
+    'Give the shell back, the Ribbon too if another window is active,
+    'then release the retained window references
+    OK = UI_ResetExcelUIToSnapshot_WithResult( _
+            FailureCount:=FailureCount, _
+            FailureList:=FailureList, _
+            RibbonPolicy:=UI_RibbonActivateCapturedWindow)
+    If Not OK Then Debug.Print "Restore reported " & CStr(FailureCount) & " failure(s)."
     UI_ClearExcelUIStateSnapshot
 End Sub
 ```
 
-- `UI_RibbonActivateCapturedWindow` restores the Ribbon even when the user
-  closes the workbook from another window. It runs your window activation
-  events twice; use the default policy if that is a problem
+- `UI_TargetActiveWorkbookWindows` leaves the headings, sheet tabs and
+  gridlines of the user's other workbooks alone. The status bar, formula bar
+  and scroll bars are Excel-wide whatever the scope.
+- Restore writes back every window that was open at capture, so a change made
+  to another of those workbooks while this one is open is undone when it closes.
+- The workbook asks about unsaved changes itself, so a close cancelled at that
+  prompt keeps the interface and the snapshot.
+- `UI_RibbonActivateCapturedWindow` restores the Ribbon even when the workbook
+  is closed from another window. It runs your window activation events twice;
+  use the default policy if that is a problem
   ([Snapshots and the Ribbon policy](Snapshots-and-Ribbon-Policy)).
 - Clearing the snapshot releases the windows it holds.
-- If the user cancels the close at Excel's save prompt, the workbook stays open
-  with the interface already restored. Run `Workbook_Open` again, or a macro
-  that does the same, to take the interface over again.
-- The status bar is Excel-wide, and with the default scope the headings, sheet
-  tabs and gridlines of every open window are hidden too, in the user's other
-  workbooks as well. Add `TargetScope:=UI_TargetActiveWindow` to the call to
-  limit them to the window of your workbook.
+
+The same recipe, with these notes, is section 8 of
+[EXAMPLES](https://github.com/danielep71/VBA-EXCEL_UI/blob/main/docs/EXAMPLES.md#8-production-workbook-lifecycle).
 
 ---
 
